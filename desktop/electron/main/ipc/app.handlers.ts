@@ -8,6 +8,7 @@ import { getApiBaseUrl as resolveApiBaseUrl } from '../api-base-url'
 import {
   getDesktopUpdateSnapshot,
   quitAndInstallDesktopUpdate,
+  usesNativeAutoUpdate,
 } from '../services/desktop-auto-updater'
 import { resolveDesktopReleasePlatform } from '../services/release-platform'
 
@@ -28,7 +29,7 @@ export function registerAppHandlers(): void {
   ipcMain.handle(IPC_CHANNELS.app.getVersion, () => app.getVersion())
 
   ipcMain.handle(IPC_CHANNELS.app.checkForUpdate, async (): Promise<ReleaseCheckResponse> => {
-    if (app.isPackaged) {
+    if (usesNativeAutoUpdate()) {
       return getDesktopUpdateSnapshot()
     }
 

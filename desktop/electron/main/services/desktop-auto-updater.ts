@@ -49,8 +49,14 @@ export function getDesktopUpdateSnapshot(): DesktopUpdateSnapshot {
   return { ...snapshot }
 }
 
+// macOS'ta Squirrel.Mac imzalı uygulama ister; imzasız build'lerde kurulum hata verir.
+// Bu yüzden macOS /releases/check + indirme bağlantısı akışını kullanır.
+export function usesNativeAutoUpdate(): boolean {
+  return app.isPackaged && process.platform !== 'darwin'
+}
+
 export function quitAndInstallDesktopUpdate(): void {
-  if (!app.isPackaged) {
+  if (!usesNativeAutoUpdate()) {
     return
   }
 
@@ -58,7 +64,7 @@ export function quitAndInstallDesktopUpdate(): void {
 }
 
 export function startDesktopAutoUpdater(): void {
-  if (!app.isPackaged || started) {
+  if (!usesNativeAutoUpdate() || started) {
     return
   }
 
