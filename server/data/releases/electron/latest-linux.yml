@@ -1,12 +1,12 @@
-version: 2.4.0
+version: 2.5.0
 files:
-  - url: TerminalSSH-2.4.0.AppImage
-    sha512: I0tB6dyak3Hn+xsUftxxWnbI30mIP4R5kAmczbyUzVhBg38oDxhGq/OrAeVr93UFw6dZc4N7vJTmc5hrUDWpeQ==
-    size: 127961786
-    blockMapSize: 133838
-  - url: terminalssh-2.4.0.x86_64.rpm
-    sha512: 36TJ4jCFK0NxrVWCP8XxrFpPLNHXHAEN+KjREgjzFyAwbxIhe+rkNC6+KLwFSEdqD5F3NMT0jQrhT7r5230bUA==
-    size: 90036273
-path: TerminalSSH-2.4.0.AppImage
-sha512: I0tB6dyak3Hn+xsUftxxWnbI30mIP4R5kAmczbyUzVhBg38oDxhGq/OrAeVr93UFw6dZc4N7vJTmc5hrUDWpeQ==
-releaseDate: '2026-11-24T09:55:21.372Z'
+  - url: TerminalSSH-2.5.0.AppImage
+    sha512: sMR5hEU5tpeESmYwROb2Tz/ldXlQU3+F/lq4QIAzhk3TCukDpiz6vO7rgX6aSNYpE0shuOzYOYejdVLCNqtLjw==
+    size: 127969885
+    blockMapSize: 133745
+  - url: terminalssh-2.5.0.x86_64.rpm
+    sha512: hKDH+3HepMyse9pNBWOXSbDgKiCmDuR0/IshnXJS9Qfrd//raLOTMnFghQSUX075hGxyeSbqOEGd5S96EuW8hg==
+    size: 90044749
+path: TerminalSSH-2.5.0.AppImage
+sha512: sMR5hEU5tpeESmYwROb2Tz/ldXlQU3+F/lq4QIAzhk3TCukDpiz6vO7rgX6aSNYpE0shuOzYOYejdVLCNqtLjw==
+releaseDate: '2026-11-30T07:21:21.108Z'
