@@ -49,10 +49,13 @@ mac:
     - zip
   category: public.app-category.developer-tools
   icon: resources/icons/icon.png
+  # Geçerli Developer ID yok; ad-hoc imza scripts/after-pack.cjs içinde atılır.
+  identity: null
 
 publish:
   provider: generic
   url: http://188.34.155.223:8787/releases/electron/
 
+afterPack: scripts/after-pack.cjs
 npmRebuild: false
 buildDependenciesFromSource: false

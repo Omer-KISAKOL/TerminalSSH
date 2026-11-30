@@ -10,8 +10,8 @@
         "releaseNotes": ""
     },
     "desktop-macos": {
-        "version": "2.5.1",
-        "downloadUrl": "http://188.34.155.223:8787/releases/electron/TerminalSSH-2.5.1-arm64.dmg",
+        "version": "2.5.2",
+        "downloadUrl": "http://188.34.155.223:8787/releases/electron/TerminalSSH-2.5.2-arm64.dmg",
         "releaseNotes": ""
     },
     "android": {
