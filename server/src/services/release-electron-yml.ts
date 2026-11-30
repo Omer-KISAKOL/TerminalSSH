@@ -64,7 +64,17 @@ export function readElectronFeed(
   }
 
   const raw = readFileSync(feedPath, 'utf8')
-  return parseElectronBuilderFeedYaml(raw)
+  const feed = parseElectronBuilderFeedYaml(raw)
+
+  if (feed && platform === 'desktop-macos') {
+    // latest-mac.yml path'i zip'i gösterir (electron-updater için); kullanıcıya DMG indirtilir.
+    const dmg = [...raw.matchAll(/^\s+-\s+url:\s*['"]?([^\s'"]+\.dmg)['"]?\s*$/gm)][0]?.[1]
+    if (dmg) {
+      return { ...feed, fileName: dmg }
+    }
+  }
+
+  return feed
 }
 
 export function buildReleaseAssetUrl(publicBaseUrl: string, fileName: string): string {
