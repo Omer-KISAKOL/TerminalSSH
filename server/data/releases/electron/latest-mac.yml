@@ -1,8 +1,11 @@
 version: 2.5.0
 files:
+  - url: TerminalSSH-2.5.0-arm64-mac.zip
+    sha512: suvqdhF3ukNe/Jb7NYjqJ/gZ8Ej2tAgCJ2i2BsmblcSczGFlwnIFmoqTq/vezwxlAw9cfTG18ub7VUi56Yc2Ag==
+    size: 130885557
   - url: TerminalSSH-2.5.0-arm64.dmg
     sha512: IBqnSRlEQtl5AMM0gstLCu1HT7ZfKTRvYMfpLr71b96RgOjvEO+8CZTsF7bgrA3c9GH4Mc1CJ/Ymvp0bDDVZiQ==
     size: 130761820
-path: TerminalSSH-2.5.0-arm64.dmg
-sha512: IBqnSRlEQtl5AMM0gstLCu1HT7ZfKTRvYMfpLr71b96RgOjvEO+8CZTsF7bgrA3c9GH4Mc1CJ/Ymvp0bDDVZiQ==
+path: TerminalSSH-2.5.0-arm64-mac.zip
+sha512: suvqdhF3ukNe/Jb7NYjqJ/gZ8Ej2tAgCJ2i2BsmblcSczGFlwnIFmoqTq/vezwxlAw9cfTG18ub7VUi56Yc2Ag==
 releaseDate: '2026-11-30T07:36:12.559Z'
