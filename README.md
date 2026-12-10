@@ -1,6 +1,6 @@
-# TerminalSSH Monorepo
+# SIST Monorepo
 
-Electron masaüstü SSH/SFTP istemcisi, Fastify backend ve Flutter mobil istemci.
+**SIST** — *Şirket İçi Server Terminali*: Electron masaüstü SSH/SFTP istemcisi, Fastify backend ve Flutter mobil istemci.
 
 ## Yapı
 
@@ -167,10 +167,10 @@ pnpm dist:win
 
 | Dosya | Açıklama |
 |-------|----------|
-| `TerminalSSH Setup x.x.x.exe` | Çift tıkla kurulum sihirbazı (masaüstü + Başlat menüsü kısayolu) |
-| `win-unpacked/` | Taşınabilir sürüm (kurulum yapmadan `TerminalSSH.exe` çalıştırılabilir) |
+| `SIST Setup x.x.x.exe` | Çift tıkla kurulum sihirbazı (masaüstü + Başlat menüsü kısayolu) |
+| `win-unpacked/` | Taşınabilir sürüm (kurulum yapmadan `SIST.exe` çalıştırılabilir) |
 
-Kullanıcıya vermek için genelde `TerminalSSH Setup … .exe` dosyasını paylaşın.
+Kullanıcıya vermek için genelde `SIST Setup … .exe` dosyasını paylaşın.
 
 OTA ve API feed için derleme sonrası **local** (köke dönüp): `bash scripts/publish-desktop-releases.sh` — ayrıntı: **Yerelde kurulum / güncelleme dosyaları** bölümü (Geliştirme).
 
@@ -189,8 +189,8 @@ pnpm dist:linux
 
 | Dosya | Açıklama |
 |-------|----------|
-| `TerminalSSH-x.x.x.AppImage` | `chmod +x` sonrası doğrudan çalıştırılır |
-| `TerminalSSH-x.x.x.x86_64.rpm` | `sudo dnf install ./TerminalSSH-….rpm` |
+| `SIST-x.x.x.AppImage` | `chmod +x` sonrası doğrudan çalıştırılır |
+| `SIST-x.x.x.x86_64.rpm` | `sudo dnf install ./SIST-….rpm` |
 
 **macOS —** `.dmg` **(Mac’te derleyin):**
 
@@ -199,7 +199,7 @@ cd desktop
 pnpm exec electron-builder --config electron-builder.yml --mac
 ```
 
-Çıktı: `desktop/release/TerminalSSH-x.x.x.dmg`
+Çıktı: `desktop/release/SIST-x.x.x.dmg`
 
 **Notlar:**
 

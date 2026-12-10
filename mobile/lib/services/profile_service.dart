@@ -140,7 +140,7 @@ class ProfileService {
 
   Future<String?> exportToFile({required bool includeSecrets}) async {
     final bundle = await buildExportBundle(includeSecrets: includeSecrets);
-    final fileName = 'terminalssh-profiles-${DateTime.now().toIso8601String().substring(0, 10)}.json';
+    final fileName = 'sist-profiles-${DateTime.now().toIso8601String().substring(0, 10)}.json';
 
     final path = await FilePicker.platform.saveFile(
       dialogTitle: 'Sunucu profillerini dışa aktar',

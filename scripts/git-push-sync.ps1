@@ -1,4 +1,4 @@
-# TerminalSSH: GitHub push öncesi SSH + senkron (PowerShell)
+# SIST: GitHub push öncesi SSH + senkron (PowerShell)
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path $PSScriptRoot -Parent
 

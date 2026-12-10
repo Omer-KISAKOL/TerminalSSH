@@ -1,4 +1,4 @@
-# TerminalSSH Mobile
+# SIST Mobile
 
 Flutter + dartssh2 tabanlı Android istemcisi (iOS sonraki faz).
 

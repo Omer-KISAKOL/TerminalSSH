@@ -74,7 +74,7 @@ export function registerProfileHandlers(): void {
 
       const bundle = await profileManager.buildExportBundle(includeSecrets)
       const window = BrowserWindow.fromWebContents(event.sender)
-      const defaultPath = `terminalssh-profiles-${new Date().toISOString().slice(0, 10)}.json`
+      const defaultPath = `sist-profiles-${new Date().toISOString().slice(0, 10)}.json`
 
       const result = window
         ? await dialog.showSaveDialog(window, {

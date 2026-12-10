@@ -97,7 +97,7 @@ export function Sidebar({
             />
             {!collapsed ? (
               <div className="min-w-0 flex-1">
-                <h1 className="truncate text-lg font-semibold tracking-tight text-text">TerminalSSH</h1>
+                <h1 className="truncate text-lg font-semibold tracking-tight text-text">{t('app.name')}</h1>
                 <p className="text-xs text-text-muted">{t('sidebar.tagline')}</p>
               </div>
             ) : null}

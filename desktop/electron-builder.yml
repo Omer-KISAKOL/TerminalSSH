@@ -1,6 +1,6 @@
-appId: com.terminalssh.app
-productName: TerminalSSH
-copyright: Copyright © 2026 TerminalSSH
+appId: com.sist.app
+productName: SIST
+copyright: Copyright © 2026 SIST
 
 directories:
   output: release
@@ -26,9 +26,9 @@ linux:
     - rpm
   category: Network
   syncDesktopName: true
-  maintainer: TerminalSSH
-  synopsis: SSH terminal istemcisi
-  description: Electron tabanlı sade SSH terminal istemcisi.
+  maintainer: SIST
+  synopsis: Şirket İçi Server Terminali
+  description: SIST — şirket içi sunuculara güvenli SSH terminal erişimi.
   icon: resources/icons
 
 win:
@@ -41,7 +41,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: TerminalSSH
+  shortcutName: SIST
 
 mac:
   target:

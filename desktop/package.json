@@ -1,12 +1,12 @@
 {
-    "name": "terminalssh",
-    "productName": "TerminalSSH",
-    "description": "Electron tabanlı sade ve güvenli SSH terminal istemcisi",
-    "author": "TerminalSSH",
+    "name": "sist",
+    "productName": "SIST",
+    "description": "Şirket İçi Server Terminali — Electron tabanlı SSH terminal istemcisi",
+    "author": "SIST",
     "private": true,
     "version": "2.5.2",
     "type": "module",
-    "desktopName": "TerminalSSH",
+    "desktopName": "SIST",
     "homepage": "https://github.com/Omer-KISAKOL/TerminalSSH",
     "main": "dist-electron/index.js",
     "scripts": {

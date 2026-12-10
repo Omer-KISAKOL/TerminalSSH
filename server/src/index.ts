@@ -5,7 +5,7 @@ const app = await buildApp()
 
 try {
   await app.listen({ port: config.port, host: '0.0.0.0' })
-  console.log(`TerminalSSH API listening on http://localhost:${config.port}`)
+  console.log(`SIST API listening on http://localhost:${config.port}`)
 } catch (error) {
   app.log.error(error)
   process.exit(1)

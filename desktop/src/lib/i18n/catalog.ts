@@ -12,6 +12,9 @@ export const messagesTr = {
     expand: '▾',
     collapse: '▴',
   },
+  app: {
+    name: 'SIST',
+  },
   window: {
     minimize: 'Küçült',
     maximize: 'Büyüt',
@@ -29,7 +32,7 @@ export const messagesTr = {
     sshTerminal: 'SSH terminal',
   },
   sidebar: {
-    tagline: 'SSH Terminal İstemcisi',
+    tagline: 'Şirket İçi Server Terminali',
     newConnection: 'Yeni Bağlantı',
     newConnectionAria: 'Yeni SSH bağlantısı oluştur',
     settings: 'Ayarlar',
@@ -437,6 +440,9 @@ export const messagesEn = {
     expand: '▾',
     collapse: '▴',
   },
+  app: {
+    name: 'SIST',
+  },
   window: {
     minimize: 'Minimize',
     maximize: 'Maximize',
@@ -454,7 +460,7 @@ export const messagesEn = {
     sshTerminal: 'SSH terminal',
   },
   sidebar: {
-    tagline: 'SSH Terminal Client',
+    tagline: 'Internal Company Server Terminal',
     newConnection: 'New Connection',
     newConnectionAria: 'Create a new SSH connection',
     settings: 'Settings',

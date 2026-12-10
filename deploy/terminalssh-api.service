@@ -1,5 +1,5 @@
 [Unit]
-Description=TerminalSSH API
+Description=SIST API
 Documentation=https://github.com/Omer-KISAKOL/TerminalSSH
 After=network-online.target docker.service
 Wants=network-online.target

@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs'
 
-import type {
-  ProfileEditSecrets,
-  ProfileExportBundle,
-  ProfileExportEntry,
-  ProfileMigrationCandidate,
-  PublicServerProfile,
-  SaveProfileRequest,
-  ServerProfile,
+import {
+  PROFILE_EXPORT_KIND,
+  type ProfileEditSecrets,
+  type ProfileExportBundle,
+  type ProfileExportEntry,
+  type ProfileMigrationCandidate,
+  type PublicServerProfile,
+  type SaveProfileRequest,
+  type ServerProfile,
 } from '@shared/contracts/profile'
 import type { SyncCloudProfileInput } from '@terminalssh/api-client'
 
@@ -251,7 +252,7 @@ export class ProfileManager {
 
     return {
       version: 1,
-      kind: 'terminalssh-profiles',
+      kind: PROFILE_EXPORT_KIND,
       exportedAt: new Date().toISOString(),
       includeSecrets,
       profiles: profiles.map((profile) => profileToExportEntry(profile, includeSecrets)),

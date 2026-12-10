@@ -54,7 +54,7 @@ function createMainWindow(): BrowserWindow {
     minWidth: 960,
     minHeight: 640,
     show: false,
-    title: 'TerminalSSH',
+    title: 'SIST',
     frame: false,
     backgroundColor: '#0f1117',
     icon: windowIcon.isEmpty() ? undefined : windowIcon,

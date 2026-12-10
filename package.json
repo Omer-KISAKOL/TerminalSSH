@@ -1,12 +1,12 @@
 {
-  "name": "terminalssh-monorepo",
+  "name": "sist-monorepo",
   "private": true,
   "version": "0.2.0",
-  "description": "TerminalSSH monorepo — desktop, server, mobile",
+  "description": "SIST monorepo — Şirket İçi Server Terminali (desktop, server, mobile)",
   "scripts": {
-    "dev": "pnpm --filter @terminalssh/api-client build && pnpm --filter terminalssh dev",
+    "dev": "pnpm --filter @terminalssh/api-client build && pnpm --filter sist dev",
     "dev:server": "pnpm --filter @terminalssh/server dev",
-    "build": "pnpm --filter @terminalssh/api-client build && pnpm --filter terminalssh build",
+    "build": "pnpm --filter @terminalssh/api-client build && pnpm --filter sist build",
     "build:server": "pnpm --filter @terminalssh/server build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",

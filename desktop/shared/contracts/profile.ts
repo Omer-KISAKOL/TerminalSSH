@@ -80,9 +80,20 @@ export interface ProfileExportEntry {
   privateKey?: string | null
 }
 
+export const PROFILE_EXPORT_KIND = 'sist-profiles' as const
+export const LEGACY_PROFILE_EXPORT_KIND = 'terminalssh-profiles' as const
+
+export type ProfileExportKind =
+  | typeof PROFILE_EXPORT_KIND
+  | typeof LEGACY_PROFILE_EXPORT_KIND
+
+export function isProfileExportKind(value: unknown): value is ProfileExportKind {
+  return value === PROFILE_EXPORT_KIND || value === LEGACY_PROFILE_EXPORT_KIND
+}
+
 export interface ProfileExportBundle {
   version: 1
-  kind: 'terminalssh-profiles'
+  kind: ProfileExportKind
   exportedAt: string
   includeSecrets: boolean
   profiles: ProfileExportEntry[]

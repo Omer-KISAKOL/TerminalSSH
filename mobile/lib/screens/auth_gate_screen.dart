@@ -425,7 +425,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('TerminalSSH')),
+      appBar: AppBar(title: const Text('SIST')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

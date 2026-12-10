@@ -1,5 +1,5 @@
 name: terminal_ssh_mobile
-description: TerminalSSH mobile client (Flutter + dartssh2)
+description: SIST mobile client (Şirket İçi Server Terminali)
 publish_to: 'none'
 version: 0.1.0+1
 

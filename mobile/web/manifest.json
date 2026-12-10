@@ -1,6 +1,6 @@
 {
-    "name": "terminal_ssh_mobile",
-    "short_name": "terminal_ssh_mobile",
+    "name": "SIST",
+    "short_name": "SIST",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

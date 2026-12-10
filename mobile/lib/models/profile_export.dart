@@ -81,6 +81,11 @@ class ProfileExportBundle {
     required this.profiles,
   });
 
+  static const kindSist = 'sist-profiles';
+  static const kindLegacy = 'terminalssh-profiles';
+
+  static bool isExportKind(Object? kind) => kind == kindSist || kind == kindLegacy;
+
   final String exportedAt;
   final bool includeSecrets;
   final List<ProfileExportEntry> profiles;
@@ -88,7 +93,7 @@ class ProfileExportBundle {
   Map<String, dynamic> toJson() {
     return {
       'version': 1,
-      'kind': 'terminalssh-profiles',
+      'kind': ProfileExportBundle.kindSist,
       'exportedAt': exportedAt,
       'includeSecrets': includeSecrets,
       'profiles': profiles.map((entry) => entry.toJson(includeSecrets: includeSecrets)).toList(),
@@ -111,8 +116,9 @@ class ProfileExportBundle {
       throw Exception('Dosya geçerli bir JSON değil.');
     }
 
-    if (decoded is! Map<String, dynamic> || decoded['kind'] != 'terminalssh-profiles') {
-      throw Exception('Bu dosya TerminalSSH profil dışa aktarımı değil.');
+    final kind = decoded is Map<String, dynamic> ? decoded['kind'] : null;
+    if (decoded is! Map<String, dynamic> || !ProfileExportBundle.isExportKind(kind)) {
+      throw Exception('Bu dosya SIST profil dışa aktarımı değil.');
     }
 
     final version = decoded['version'];

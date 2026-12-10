@@ -1,4 +1,9 @@
-import type { ProfileExportBundle, ProfileExportEntry } from '@shared/contracts/profile'
+import {
+  isProfileExportKind,
+  PROFILE_EXPORT_KIND,
+  type ProfileExportBundle,
+  type ProfileExportEntry,
+} from '@shared/contracts/profile'
 
 function assertAuthType(value: unknown): 'password' | 'privateKey' {
   if (value === 'password' || value === 'privateKey') {
@@ -44,8 +49,8 @@ export function assertProfileExportBundle(input: unknown): ProfileExportBundle {
 
   const bundle = input as Partial<ProfileExportBundle>
 
-  if (bundle.kind !== 'terminalssh-profiles') {
-    throw new Error('Bu dosya TerminalSSH profil dışa aktarımı değil.')
+  if (!isProfileExportKind(bundle.kind)) {
+    throw new Error('Bu dosya SIST profil dışa aktarımı değil.')
   }
 
   if (bundle.version !== 1) {
@@ -58,7 +63,7 @@ export function assertProfileExportBundle(input: unknown): ProfileExportBundle {
 
   return {
     version: 1,
-    kind: 'terminalssh-profiles',
+    kind: PROFILE_EXPORT_KIND,
     exportedAt: typeof bundle.exportedAt === 'string' ? bundle.exportedAt : new Date().toISOString(),
     includeSecrets: Boolean(bundle.includeSecrets),
     profiles: bundle.profiles.map(assertProfileExportEntry),

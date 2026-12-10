@@ -21,7 +21,7 @@ export function AuthScreen({ children }: AuthScreenProps) {
           className="h-14 w-14 rounded-2xl border border-border/80 bg-surface-muted object-cover shadow-[0_4px_20px_rgba(0,0,0,0.25)]"
         />
         <div className="space-y-0.5">
-          <p className="text-lg font-semibold tracking-tight text-status-connected">TerminalSSH</p>
+          <p className="text-lg font-semibold tracking-tight text-status-connected">{t('app.name')}</p>
           <p className="text-xs text-white/65">{t('sidebar.tagline')}</p>
         </div>
       </header>

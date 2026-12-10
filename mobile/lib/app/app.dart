@@ -40,7 +40,7 @@ class _TerminalSshAppState extends State<TerminalSshApp> {
       listenable: ThemeController.instance,
       builder: (context, _) => MaterialApp(
         navigatorKey: _navigatorKey,
-        title: 'TerminalSSH',
+        title: 'SIST',
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
         home: const AuthGateScreen(),

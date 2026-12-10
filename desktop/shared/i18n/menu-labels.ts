@@ -12,12 +12,12 @@ export const APP_MENU_LABELS: Record<AppLocale, AppMenuLabels> = {
     quit: 'Çıkış',
     sftpNewTab: 'Yeni SFTP sekmesi',
     sftpFocusTab: 'SFTP sekmesine geç',
-    about: 'Hakkında TerminalSSH',
+    about: 'Hakkında SIST',
   },
   en: {
     quit: 'Quit',
     sftpNewTab: 'New SFTP tab',
     sftpFocusTab: 'Switch to SFTP tab',
-    about: 'About TerminalSSH',
+    about: 'About SIST',
   },
 }
