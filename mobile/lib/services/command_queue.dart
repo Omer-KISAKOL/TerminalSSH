@@ -186,7 +186,10 @@ bool isShellPrompt(String line) {
 }
 
 class CommandQueue {
-  CommandQueue({this.onChanged, this.shouldBypass});
+  CommandQueue({this.onChanged, this.shouldBypass, this.autoRun = false});
+
+  /// true ise çok satırlı girdi önizleme/onay aşaması olmadan doğrudan sırayla çalıştırılır.
+  final bool autoRun;
 
   final void Function()? onChanged;
 
@@ -224,7 +227,7 @@ class CommandQueue {
       lines = pasted;
       activeIndex = 0;
 
-      if (autoStart) {
+      if (autoStart || autoRun) {
         phase = CommandQueuePhase.running;
         _emit();
         _dispatchCurrent();

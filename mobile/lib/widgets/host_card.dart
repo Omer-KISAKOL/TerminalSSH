@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/server_profile.dart';
+import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 
 enum HostAction { connect, edit, delete }
@@ -77,27 +78,27 @@ class HostCard extends StatelessWidget {
                 ),
               ),
               PopupMenuButton<HostAction>(
-                tooltip: 'Sunucu işlemleri',
+                tooltip: tr('Sunucu işlemleri'),
                 color: AppColors.card,
                 icon: Icon(Icons.more_vert, color: AppColors.greenMuted),
                 onSelected: onAction,
                 itemBuilder: (context) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: HostAction.connect,
                     child: ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.terminal),
-                      title: Text('Bağlan'),
+                      leading: const Icon(Icons.terminal),
+                      title: Text(tr('Bağlan')),
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: HostAction.edit,
                     child: ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.edit_outlined),
-                      title: Text('Düzenle'),
+                      leading: const Icon(Icons.edit_outlined),
+                      title: Text(tr('Düzenle')),
                     ),
                   ),
                   PopupMenuItem(
@@ -106,7 +107,7 @@ class HostCard extends StatelessWidget {
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.delete_outline, color: AppColors.danger),
-                      title: Text('Sil', style: TextStyle(color: AppColors.danger)),
+                      title: Text(tr('Sil'), style: TextStyle(color: AppColors.danger)),
                     ),
                   ),
                 ],

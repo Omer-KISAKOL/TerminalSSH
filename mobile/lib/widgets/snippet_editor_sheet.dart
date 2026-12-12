@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../i18n/i18n.dart';
 import '../models/snippet.dart';
 import '../theme/app_theme.dart';
 
@@ -72,19 +73,19 @@ class _SnippetEditorSheetState extends State<SnippetEditorSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            widget.snippet == null ? 'Yeni snippet' : 'Snippet düzenle',
+            widget.snippet == null ? tr('Yeni snippet') : tr('Snippet düzenle'),
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _nameController,
-            decoration: const InputDecoration(labelText: 'Ad'),
+            decoration: InputDecoration(labelText: tr('Ad')),
             autofocus: true,
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _contentController,
-            decoration: const InputDecoration(labelText: 'İçerik'),
+            decoration: InputDecoration(labelText: tr('İçerik')),
             minLines: 3,
             maxLines: 8,
             style: const TextStyle(fontFamily: 'monospace'),
@@ -92,7 +93,7 @@ class _SnippetEditorSheetState extends State<SnippetEditorSheet> {
           const SizedBox(height: 20),
           FilledButton(
             onPressed: _submit,
-            child: const Text('Kaydet'),
+            child: Text(tr('Kaydet')),
           ),
         ],
       ),

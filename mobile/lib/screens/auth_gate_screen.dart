@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../i18n/i18n.dart';
 import '../models/security_questions.dart';
 import '../services/auth_service.dart';
 import '../services/auth_validation.dart';
@@ -114,7 +115,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
   Future<void> _login() => _run(() async {
         final emailError = validateEmail(_emailController.text);
         if (emailError != null) throw Exception(emailError);
-        if (_passwordController.text.isEmpty) throw Exception('Parola gerekli.');
+        if (_passwordController.text.isEmpty) throw Exception(tr('Parola gerekli.'));
 
         final result = await _authService.login(_emailController.text.trim(), _passwordController.text);
         if (!mounted) return;
@@ -140,9 +141,9 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
         if (emailError != null) throw Exception(emailError);
         if (passwordError != null) throw Exception(passwordError);
         if (_passwordController.text != _confirmController.text) {
-          throw Exception('Parolalar eşleşmiyor.');
+          throw Exception(tr('Parolalar eşleşmiyor.'));
         }
-        if (_questionId == null) throw Exception('Güvenlik sorusu seçmelisiniz.');
+        if (_questionId == null) throw Exception(tr('Güvenlik sorusu seçmelisiniz.'));
         if (answerError != null) throw Exception(answerError);
 
         await _authService.register(
@@ -175,7 +176,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
         if (answerError != null) throw Exception(answerError);
         if (passwordError != null) throw Exception(passwordError);
         if (_passwordController.text != _confirmController.text) {
-          throw Exception('Parolalar eşleşmiyor.');
+          throw Exception(tr('Parolalar eşleşmiyor.'));
         }
 
         await _authService.resetPassword(
@@ -184,12 +185,12 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
           newPassword: _passwordController.text,
         );
         if (!mounted) return;
-        _switchMode(_AuthMode.login, info: 'Parolanız güncellendi. Giriş yapabilirsiniz.');
+        _switchMode(_AuthMode.login, info: tr('Parolanız güncellendi. Giriş yapabilirsiniz.'));
       });
 
   Future<void> _completeSecuritySetup() => _run(() async {
         final answerError = validateSecurityAnswer(_answerController.text);
-        if (_questionId == null) throw Exception('Güvenlik sorusu seçmelisiniz.');
+        if (_questionId == null) throw Exception(tr('Güvenlik sorusu seçmelisiniz.'));
         if (answerError != null) throw Exception(answerError);
 
         final token = _setupToken;
@@ -221,29 +222,29 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
   String get _title {
     switch (_mode) {
       case _AuthMode.login:
-        return 'Giriş yap';
+        return tr('Giriş yap');
       case _AuthMode.register:
-        return 'Hesap oluştur';
+        return tr('Hesap oluştur');
       case _AuthMode.forgotEmail:
       case _AuthMode.forgotReset:
-        return 'Parolayı sıfırla';
+        return tr('Parolayı sıfırla');
       case _AuthMode.securitySetup:
-        return 'Güvenlik sorusu ekleyin';
+        return tr('Güvenlik sorusu ekleyin');
     }
   }
 
   String get _subtitle {
     switch (_mode) {
       case _AuthMode.login:
-        return 'Sunucularınız tüm cihazlarınızda senkronize edilir.';
+        return tr('Sunucularınız tüm cihazlarınızda senkronize edilir.');
       case _AuthMode.register:
-        return 'Profilleriniz güvenli biçimde bulutta saklanır.';
+        return tr('Profilleriniz güvenli biçimde bulutta saklanır.');
       case _AuthMode.forgotEmail:
-        return 'Hesabınıza kayıtlı e-posta adresini girin.';
+        return tr('Hesabınıza kayıtlı e-posta adresini girin.');
       case _AuthMode.forgotReset:
-        return 'Güvenlik sorusunu yanıtlayın ve yeni parolanızı belirleyin.';
+        return tr('Güvenlik sorusunu yanıtlayın ve yeni parolanızı belirleyin.');
       case _AuthMode.securitySetup:
-        return 'Hesabınız güncellendi. Parola sıfırlama için bir kez güvenlik sorusu seçin; ardından giriş tamamlanır.';
+        return tr('Hesabınız güncellendi. Parola sıfırlama için bir kez güvenlik sorusu seçin; ardından giriş tamamlanır.');
     }
   }
 
@@ -253,8 +254,8 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
       value: _questionId, // ignore: deprecated_member_use
       isExpanded: true,
       dropdownColor: AppColors.card,
-      decoration: const InputDecoration(labelText: 'Güvenlik sorusu'),
-      hint: const Text('Bir güvenlik sorusu seçin'),
+      decoration: InputDecoration(labelText: tr('Güvenlik sorusu')),
+      hint: Text(tr('Bir güvenlik sorusu seçin')),
       items: [
         for (final question in securityQuestions)
           DropdownMenuItem(value: question.id, child: Text(question.label, overflow: TextOverflow.ellipsis)),
@@ -268,9 +269,9 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
       controller: _answerController,
       autocorrect: false,
       enableSuggestions: false,
-      decoration: const InputDecoration(
-        labelText: 'Güvenlik cevabı',
-        helperText: 'Büyük/küçük harf duyarlı değildir.',
+      decoration: InputDecoration(
+        labelText: tr('Güvenlik cevabı'),
+        helperText: tr('Büyük/küçük harf duyarlı değildir.'),
       ),
     );
   }
@@ -290,7 +291,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
       enabled: enabled,
       keyboardType: TextInputType.emailAddress,
       autofillHints: const [AutofillHints.email],
-      decoration: const InputDecoration(labelText: 'E-posta'),
+      decoration: InputDecoration(labelText: tr('E-posta')),
     );
   }
 
@@ -311,15 +312,15 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: _submitting ? null : () => _switchMode(_AuthMode.forgotEmail),
-              child: const Text('Şifremi unuttum'),
+              child: Text(tr('Şifremi unuttum')),
             ),
           ),
           const SizedBox(height: 8),
-          _submitButton('Giriş yap', _login),
+          _submitButton(tr('Giriş yap'), _login),
           const SizedBox(height: 8),
           TextButton(
             onPressed: _submitting ? null : () => _switchMode(_AuthMode.register),
-            child: const Text('Hesap oluştur'),
+            child: Text(tr('Hesap oluştur')),
           ),
         ];
       case _AuthMode.register:
@@ -333,7 +334,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
           gap,
           PasswordField(
             controller: _confirmController,
-            labelText: 'Parola tekrar',
+            labelText: tr('Parola tekrar'),
             autofillHints: const [AutofillHints.newPassword],
           ),
           gap,
@@ -341,22 +342,22 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
           gap,
           _answerField(),
           const SizedBox(height: 24),
-          _submitButton('Hesap oluştur', _register),
+          _submitButton(tr('Hesap oluştur'), _register),
           const SizedBox(height: 8),
           TextButton(
             onPressed: _submitting ? null : () => _switchMode(_AuthMode.login),
-            child: const Text('Giriş yap'),
+            child: Text(tr('Giriş yap')),
           ),
         ];
       case _AuthMode.forgotEmail:
         return [
           _emailField(),
           const SizedBox(height: 24),
-          _submitButton('Devam', _requestQuestion),
+          _submitButton(tr('Devam'), _requestQuestion),
           const SizedBox(height: 8),
           TextButton(
             onPressed: _submitting ? null : () => _switchMode(_AuthMode.login),
-            child: const Text('Giriş ekranına dön'),
+            child: Text(tr('Giriş ekranına dön')),
           ),
         ];
       case _AuthMode.forgotReset:
@@ -373,7 +374,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Güvenlik sorusu', style: Theme.of(context).textTheme.labelMedium),
+                Text(tr('Güvenlik sorusu'), style: Theme.of(context).textTheme.labelMedium),
                 const SizedBox(height: 4),
                 Text(securityQuestionLabel(_questionId ?? '')),
               ],
@@ -384,21 +385,21 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
           gap,
           PasswordField(
             controller: _passwordController,
-            labelText: 'Yeni parola',
+            labelText: tr('Yeni parola'),
             autofillHints: const [AutofillHints.newPassword],
           ),
           gap,
           PasswordField(
             controller: _confirmController,
-            labelText: 'Parola tekrar',
+            labelText: tr('Parola tekrar'),
             autofillHints: const [AutofillHints.newPassword],
           ),
           const SizedBox(height: 24),
-          _submitButton('Parolayı güncelle', _resetPassword),
+          _submitButton(tr('Parolayı güncelle'), _resetPassword),
           const SizedBox(height: 8),
           TextButton(
             onPressed: _submitting ? null : () => _switchMode(_AuthMode.login),
-            child: const Text('Giriş ekranına dön'),
+            child: Text(tr('Giriş ekranına dön')),
           ),
         ];
       case _AuthMode.securitySetup:
@@ -407,11 +408,11 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
           gap,
           _answerField(),
           const SizedBox(height: 24),
-          _submitButton('Kaydet ve devam et', _completeSecuritySetup),
+          _submitButton(tr('Kaydet ve devam et'), _completeSecuritySetup),
           const SizedBox(height: 8),
           TextButton(
             onPressed: _submitting ? null : _cancelSecuritySetup,
-            child: const Text('Giriş ekranına dön'),
+            child: Text(tr('Giriş ekranına dön')),
           ),
         ];
     }

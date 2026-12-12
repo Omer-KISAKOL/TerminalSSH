@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../i18n/i18n.dart';
+
 class ProfileExportEntry {
   const ProfileExportEntry({
     required this.name,
@@ -46,14 +48,14 @@ class ProfileExportEntry {
     String requireString(String key) {
       final value = json[key];
       if (value is String && value.trim().isNotEmpty) return value.trim();
-      throw FormatException('"$key" alanı eksik.');
+      throw FormatException(tr('"{key}" alanı eksik.', {'key': key}));
     }
 
     final rawPort = json['port'];
     final port = rawPort is num ? rawPort.toInt() : int.tryParse('$rawPort') ?? 22;
 
     if (port < 1 || port > 65535) {
-      throw const FormatException('Geçersiz port.');
+      throw FormatException(tr('Geçersiz port.'));
     }
 
     final host = requireString('host');
@@ -113,22 +115,22 @@ class ProfileExportBundle {
     try {
       decoded = jsonDecode(text);
     } catch (_) {
-      throw Exception('Dosya geçerli bir JSON değil.');
+      throw Exception(tr('Dosya geçerli bir JSON değil.'));
     }
 
     final kind = decoded is Map<String, dynamic> ? decoded['kind'] : null;
     if (decoded is! Map<String, dynamic> || !ProfileExportBundle.isExportKind(kind)) {
-      throw Exception('Bu dosya SIST profil dışa aktarımı değil.');
+      throw Exception(tr('Bu dosya SIST profil dışa aktarımı değil.'));
     }
 
     final version = decoded['version'];
     if (version != null && version != 1) {
-      throw Exception('Desteklenmeyen dışa aktarma sürümü.');
+      throw Exception(tr('Desteklenmeyen dışa aktarma sürümü.'));
     }
 
     final list = decoded['profiles'];
     if (list is! List<dynamic>) {
-      throw Exception('Dosyada profil listesi bulunamadı.');
+      throw Exception(tr('Dosyada profil listesi bulunamadı.'));
     }
 
     final profiles = <ProfileExportEntry>[];
@@ -136,10 +138,10 @@ class ProfileExportBundle {
     for (var index = 0; index < list.length; index += 1) {
       final item = list[index];
       try {
-        if (item is! Map<String, dynamic>) throw const FormatException('Geçersiz kayıt.');
+        if (item is! Map<String, dynamic>) throw FormatException(tr('Geçersiz kayıt.'));
         profiles.add(ProfileExportEntry.fromJson(item));
       } on FormatException catch (error) {
-        skipped?.add('${index + 1}. kayıt: ${error.message}');
+        skipped?.add(tr('{index}. kayıt: {message}', {'index': index + 1, 'message': error.message}));
       }
     }
 

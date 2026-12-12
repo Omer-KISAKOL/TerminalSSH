@@ -3,28 +3,22 @@ import 'dart:typed_data';
 
 import 'package:dartssh2/dartssh2.dart';
 
+import '../models/server_profile.dart';
+import 'ssh_connector.dart';
+
 class SshService {
   SSHClient? _client;
   SSHSession? _session;
 
   Future<void> connect({
-    required String host,
-    required int port,
-    required String username,
-    required String password,
+    required ServerProfile profile,
     required void Function(String data) onOutput,
+    void Function()? onDone,
     void Function(int width, int height, int pixelWidth, int pixelHeight)? onResize,
     int cols = 120,
     int rows = 32,
   }) async {
-    final socket = await SSHSocket.connect(host, port, timeout: const Duration(seconds: 15));
-    _client = SSHClient(
-      socket,
-      username: username,
-      onPasswordRequest: () => password,
-    );
-
-    await _client!.authenticated;
+    _client = await SshConnector.connect(profile);
     _session = await _client!.shell(
       pty: SSHPtyConfig(width: cols, height: rows),
     );
@@ -38,6 +32,12 @@ class SshService {
         .cast<List<int>>()
         .transform(Utf8Decoder())
         .listen(onOutput);
+
+    _session!.done.then((_) {
+      if (_session != null) onDone?.call();
+    }, onError: (_) {
+      if (_session != null) onDone?.call();
+    });
 
     if (onResize != null) {
       onResize(cols, rows, 0, 0);

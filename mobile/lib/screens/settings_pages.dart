@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../i18n/i18n.dart';
 import '../services/auth_service.dart';
 import '../services/profiles_controller.dart';
 import '../services/snippet_service.dart';
@@ -59,17 +60,17 @@ class _SettingsPageScaffold extends StatelessWidget {
 
 // ---------------------------------------------------------------- Hesap
 
-class AccountSettingsPage extends StatefulWidget {
-  const AccountSettingsPage({super.key, required this.authService, required this.onLogout});
+class AccountSection extends StatefulWidget {
+  const AccountSection({super.key, required this.authService, required this.onLogout});
 
   final AuthService authService;
   final VoidCallback onLogout;
 
   @override
-  State<AccountSettingsPage> createState() => _AccountSettingsPageState();
+  State<AccountSection> createState() => _AccountSectionState();
 }
 
-class _AccountSettingsPageState extends State<AccountSettingsPage> {
+class _AccountSectionState extends State<AccountSection> {
   String? _email;
   String? _error;
 
@@ -93,50 +94,54 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return _SettingsPageScaffold(
-      title: 'Hesap',
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.card,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('E-posta', style: Theme.of(context).textTheme.labelMedium),
-                const SizedBox(height: 4),
-                Text(
-                  _email ?? (_error ?? 'Yükleniyor…'),
-                  style: _error != null
-                      ? TextStyle(color: AppColors.danger)
-                      : Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Sunucu profilleriniz ve snippet\'leriniz hesabınıza bağlı olarak tüm cihazlarda senkronize edilir.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
           ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: () async {
-              await widget.authService.logout();
-              if (!context.mounted) return;
-              Navigator.of(context).popUntil((route) => route.isFirst);
-              widget.onLogout();
-            },
-            icon: const Icon(Icons.logout),
-            label: const Text('Çıkış yap'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.person_outline, color: AppColors.greenSoft, size: 20),
+                  const SizedBox(width: 8),
+                  Text(tr('Hesabım'), style: Theme.of(context).textTheme.titleMedium),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(tr('E-posta'), style: Theme.of(context).textTheme.labelMedium),
+              const SizedBox(height: 4),
+              Text(
+                _email ?? (_error ?? tr('Yükleniyor…')),
+                style: _error != null
+                    ? TextStyle(color: AppColors.danger)
+                    : Theme.of(context).textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                tr('Sunucu profilleriniz ve snippet\'leriniz hesabınıza bağlı olarak tüm cihazlarda senkronize edilir.'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: () async {
+            await widget.authService.logout();
+            if (!context.mounted) return;
+            widget.onLogout();
+          },
+          icon: const Icon(Icons.logout),
+          label: Text(tr('Çıkış yap')),
+        ),
+      ],
     );
   }
 }
@@ -149,7 +154,7 @@ class ThemesSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SettingsPageScaffold(
-      title: 'Temalar',
+      title: tr('Temalar'),
       child: ListenableBuilder(
         listenable: ThemeController.instance,
         builder: (context, _) {
@@ -159,7 +164,7 @@ class ThemesSettingsPage extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: [
               Text(
-                'Uygulama ve terminal renklerini seçin. Seçim bu cihazda saklanır.',
+                tr('Uygulama ve terminal renklerini seçin. Seçim bu cihazda saklanır.'),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
@@ -270,13 +275,13 @@ class _ProfilesSettingsPageState extends State<ProfilesSettingsPage> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Parolalı dışa aktarma'),
-          content: const Text(
-            'Parola ve özel anahtarlar JSON dosyasına düz metin olarak yazılır. Devam etmek istiyor musunuz?',
+          title: Text(tr('Parolalı dışa aktarma')),
+          content: Text(
+            tr('Parola ve özel anahtarlar JSON dosyasına düz metin olarak yazılır. Devam etmek istiyor musunuz?'),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('İptal')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Devam')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('İptal'))),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Devam'))),
           ],
         ),
       );
@@ -294,7 +299,7 @@ class _ProfilesSettingsPageState extends State<ProfilesSettingsPage> {
     try {
       final path = await widget.profiles.service.exportToFile(includeSecrets: includeSecrets);
       if (!mounted) return;
-      if (path != null) setState(() => _message = 'Profiller dışa aktarıldı.');
+      if (path != null) setState(() => _message = tr('Profiller dışa aktarıldı.'));
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
@@ -316,7 +321,7 @@ class _ProfilesSettingsPageState extends State<ProfilesSettingsPage> {
       if (!mounted || result == null) return;
 
       setState(() {
-        _message = '${result.imported} profil içe aktarıldı.';
+        _message = tr('{count} profil içe aktarıldı.', {'count': result.imported});
         _failures = result.failed;
       });
 
@@ -336,32 +341,32 @@ class _ProfilesSettingsPageState extends State<ProfilesSettingsPage> {
     const spinner = SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2));
 
     return _SettingsPageScaffold(
-      title: 'Sunucu profilleri',
+      title: tr('Sunucu profilleri'),
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Kayıtlı sunucu bilgilerini JSON dosyası olarak dışa veya içe aktarın. '
-            'Masaüstü uygulamasından alınan dosyalar da içe aktarılabilir.',
+            tr('Kayıtlı sunucu bilgilerini JSON dosyası olarak dışa veya içe aktarın. '
+                'Masaüstü uygulamasından alınan dosyalar da içe aktarılabilir.'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: _busy ? null : _import,
             icon: _importBusy ? spinner : const Icon(Icons.file_download_outlined),
-            label: const Text('İçe aktar'),
+            label: Text(tr('İçe aktar')),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: _busy ? null : () => _export(includeSecrets: false),
             icon: _exportBusy ? spinner : const Icon(Icons.file_upload_outlined),
-            label: const Text('Dışa aktar (güvenli)'),
+            label: Text(tr('Dışa aktar (güvenli)')),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: _busy ? null : () => _export(includeSecrets: true),
             icon: const Icon(Icons.key_outlined),
-            label: const Text('Dışa aktar (parolalı)'),
+            label: Text(tr('Dışa aktar (parolalı)')),
           ),
           if (_message != null) ...[
             const SizedBox(height: 16),
@@ -369,7 +374,7 @@ class _ProfilesSettingsPageState extends State<ProfilesSettingsPage> {
           ],
           if (_failures.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text('Aktarılamayanlar:', style: TextStyle(color: AppColors.danger)),
+            Text(tr('Aktarılamayanlar:'), style: TextStyle(color: AppColors.danger)),
             for (final failure in _failures)
               Text('• $failure', style: Theme.of(context).textTheme.bodySmall),
           ],
@@ -393,12 +398,12 @@ class SnippetsSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SettingsPageScaffold(
-      title: 'Snippet\'ler',
+      title: tr('Snippet\'ler'),
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Tüm sunucularda paylaşılan komut ve metin parçaları. Sıralamak için tutamaçtan sürükleyin.',
+            tr('Tüm sunucularda paylaşılan komut ve metin parçaları. Sıralamak için tutamaçtan sürükleyin.'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 12),

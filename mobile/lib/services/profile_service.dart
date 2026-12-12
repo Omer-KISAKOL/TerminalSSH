@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 
+import '../i18n/i18n.dart';
 import '../models/profile_export.dart';
 import '../models/server_profile.dart';
 import 'api_service.dart';
@@ -59,17 +60,24 @@ class ProfileService {
     required String username,
     required bool savePassword,
     String? password,
+    String authType = 'password',
+    bool savePassphrase = false,
+    String? passphrase,
+    String? privateKey,
   }) async {
     await _ensureAccessToken();
+    final isKey = authType == 'privateKey';
     final profile = await _api.createProfile(
       name: name,
       host: host,
       port: port,
       username: username,
-      authType: 'password',
-      savePassword: savePassword,
-      savePassphrase: false,
-      password: savePassword ? password : null,
+      authType: authType,
+      savePassword: isKey ? false : savePassword,
+      savePassphrase: isKey ? savePassphrase : false,
+      password: !isKey && savePassword ? password : null,
+      passphrase: isKey && savePassphrase ? passphrase : null,
+      privateKey: isKey ? privateKey : null,
     );
     await _cacheSecrets(profile);
     return profile;
@@ -83,19 +91,27 @@ class ProfileService {
     required String username,
     required bool savePassword,
     String? password,
+    String? authType,
+    bool savePassphrase = false,
+    String? passphrase,
+    String? privateKey,
   }) async {
     await _ensureAccessToken();
-    final isPassword = existing.authType == 'password';
+    final type = authType ?? existing.authType;
+    final isKey = type == 'privateKey';
     final profile = await _api.updateProfile(
       existing.id,
       name: name,
       host: host,
       port: port,
       username: username,
-      // Anahtar ile giriş yapan profillerin kimlik bilgilerine dokunulmaz.
-      authType: isPassword ? 'password' : null,
-      savePassword: isPassword ? savePassword : null,
-      password: isPassword && savePassword ? password : null,
+      authType: type,
+      savePassword: isKey ? false : savePassword,
+      savePassphrase: isKey ? savePassphrase : null,
+      // Boş bırakılan gizli bilgiler gönderilmez; sunucuda mevcut değer korunur.
+      password: !isKey && savePassword && (password ?? '').isNotEmpty ? password : null,
+      passphrase: isKey && savePassphrase && (passphrase ?? '').isNotEmpty ? passphrase : null,
+      privateKey: isKey && (privateKey ?? '').isNotEmpty ? privateKey : null,
     );
     await _cacheSecrets(profile);
     return profile;
@@ -143,7 +159,7 @@ class ProfileService {
     final fileName = 'sist-profiles-${DateTime.now().toIso8601String().substring(0, 10)}.json';
 
     final path = await FilePicker.platform.saveFile(
-      dialogTitle: 'Sunucu profillerini dışa aktar',
+      dialogTitle: tr('Sunucu profillerini dışa aktar'),
       fileName: fileName,
       type: FileType.custom,
       allowedExtensions: const ['json'],
@@ -156,7 +172,7 @@ class ProfileService {
   /// Seçilen dosyadan profilleri içe aktarır. Seçim iptal edilirse null döner.
   Future<ImportResult?> importFromFile() async {
     final result = await FilePicker.platform.pickFiles(
-      dialogTitle: 'Sunucu profillerini içe aktar',
+      dialogTitle: tr('Sunucu profillerini içe aktar'),
       // Android'de FileType.custom ile .json dosyaları çoğu cihazda seçilemiyor;
       // bu yüzden tüm dosyalar gösterilir, içerik ayrıca doğrulanır.
       type: FileType.any,
@@ -175,7 +191,7 @@ class ProfileService {
     }
 
     if (bytes == null) {
-      throw Exception('Dosya okunamadı.');
+      throw Exception(tr('Dosya okunamadı.'));
     }
 
     final skipped = <String>[];
@@ -185,7 +201,7 @@ class ProfileService {
     );
 
     if (bundle.profiles.isEmpty && skipped.isEmpty) {
-      throw Exception('Dosyada içe aktarılacak profil yok.');
+      throw Exception(tr('Dosyada içe aktarılacak profil yok.'));
     }
 
     final outcome = await importFromBundle(bundle);

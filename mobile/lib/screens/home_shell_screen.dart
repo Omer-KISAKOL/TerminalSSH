@@ -5,6 +5,7 @@ import '../services/profile_service.dart';
 import '../services/profiles_controller.dart';
 import '../services/snippet_service.dart';
 import '../services/workspace_controller.dart';
+import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import 'auth_gate_screen.dart';
 import 'hosts_screen.dart';
@@ -87,10 +88,10 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
             backgroundColor: AppColors.card,
             indicatorColor: AppColors.navActive,
             destinations: [
-              const NavigationDestination(
-                icon: Icon(Icons.dns_outlined),
-                selectedIcon: Icon(Icons.dns),
-                label: 'Sunucular',
+              NavigationDestination(
+                icon: const Icon(Icons.dns_outlined),
+                selectedIcon: const Icon(Icons.dns),
+                label: tr('Sunucular'),
               ),
               NavigationDestination(
                 icon: Badge(
@@ -103,12 +104,12 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
                   label: Text('$count'),
                   child: const Icon(Icons.terminal),
                 ),
-                label: 'Terminal',
+                label: tr('Terminal'),
               ),
-              const NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                selectedIcon: Icon(Icons.settings),
-                label: 'Ayarlar',
+              NavigationDestination(
+                icon: const Icon(Icons.settings_outlined),
+                selectedIcon: const Icon(Icons.settings),
+                label: tr('Ayarlar'),
               ),
             ],
           );

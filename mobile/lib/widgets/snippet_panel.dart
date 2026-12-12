@@ -1,7 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
+import '../i18n/i18n.dart';
 import '../models/snippet.dart';
 import '../services/snippet_service.dart';
 import '../theme/app_theme.dart';
@@ -17,6 +16,7 @@ class SnippetPanel extends StatefulWidget {
     this.onApply,
     this.onClose,
     this.compact = false,
+    this.height,
   });
 
   final SnippetService snippetService;
@@ -24,6 +24,9 @@ class SnippetPanel extends StatefulWidget {
   final void Function(String content, {required bool appendNewline})? onApply;
   final VoidCallback? onClose;
   final bool compact;
+
+  /// Yalnızca compact modda: panelin sabit yüksekliği. Ayarlar modunda liste sayfayla birlikte kayar.
+  final double? height;
 
   @override
   State<SnippetPanel> createState() => _SnippetPanelState();
@@ -106,11 +109,11 @@ class _SnippetPanelState extends State<SnippetPanel> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Snippet sil'),
-        content: Text('"${snippet.name}" snippet\'ini silmek istiyor musunuz?'),
+        title: Text(tr('Snippet sil')),
+        content: Text(tr('"{name}" snippet\'ini silmek istiyor musunuz?', {'name': snippet.name})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('İptal')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Sil')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('İptal'))),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Sil'))),
         ],
       ),
     );
@@ -139,10 +142,15 @@ class _SnippetPanelState extends State<SnippetPanel> {
   Widget _buildList() {
     final snippets = _filteredSnippets;
     const padding = EdgeInsets.fromLTRB(12, 0, 12, 12);
+    // Ayarlar sayfasında liste kendi içinde kaymaz; sayfa kaydırması kullanılır.
+    final inline = !widget.compact;
+    final physics = inline ? const NeverScrollableScrollPhysics() : null;
 
     // Arama aktifken sıralama kapalı; yalnızca tam listede sürükle-bırak çalışır.
     if (_query.trim().isNotEmpty) {
       return ListView.separated(
+        shrinkWrap: inline,
+        physics: physics,
         padding: padding,
         itemCount: snippets.length,
         separatorBuilder: (_, __) => const SizedBox(height: 6),
@@ -151,6 +159,8 @@ class _SnippetPanelState extends State<SnippetPanel> {
     }
 
     return ReorderableListView.builder(
+      shrinkWrap: inline,
+      physics: physics,
       padding: padding,
       buildDefaultDragHandles: false,
       itemCount: snippets.length,
@@ -179,14 +189,18 @@ class _SnippetPanelState extends State<SnippetPanel> {
     );
   }
 
+  Widget _fill(bool inline, Widget child) {
+    return inline
+        ? Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: child)
+        : Expanded(child: child);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final panelHeight = widget.compact
-        ? math.min(screenHeight * 0.5, 520.0)
-        : math.min(screenHeight * 0.55, 560.0);
+    final inline = !widget.compact;
 
     final content = Column(
+      mainAxisSize: inline ? MainAxisSize.min : MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
@@ -195,7 +209,7 @@ class _SnippetPanelState extends State<SnippetPanel> {
             children: [
               if (widget.compact)
                 Expanded(
-                  child: Text('Snippet\'ler', style: Theme.of(context).textTheme.titleSmall),
+                  child: Text(tr('Snippet\'ler'), style: Theme.of(context).textTheme.titleSmall),
                 )
               else
                 const Spacer(),
@@ -206,11 +220,11 @@ class _SnippetPanelState extends State<SnippetPanel> {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('Yeni'),
+                label: Text(tr('Yeni')),
               ),
               if (widget.onClose != null)
                 IconButton(
-                  tooltip: 'Kapat',
+                  tooltip: tr('Kapat'),
                   onPressed: widget.onClose,
                   icon: const Icon(Icons.close, size: 20),
                   color: AppColors.greenMuted,
@@ -224,21 +238,20 @@ class _SnippetPanelState extends State<SnippetPanel> {
           child: TextField(
             onChanged: (value) => setState(() => _query = value),
             style: Theme.of(context).textTheme.bodyMedium,
-            decoration: const InputDecoration(
-              hintText: 'Snippet ara…',
-              prefixIcon: Icon(Icons.search, size: 18),
+            decoration: InputDecoration(
+              hintText: tr('Snippet ara…'),
+              prefixIcon: const Icon(Icons.search, size: 18),
               isDense: true,
-              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
           ),
         ),
         if (_loading)
-          Expanded(
-            child: Center(child: CircularProgressIndicator(color: AppColors.green)),
-          )
+          _fill(inline, Center(child: CircularProgressIndicator(color: AppColors.green)))
         else if (_error != null)
-          Expanded(
-            child: Center(
+          _fill(
+            inline,
+            Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
@@ -246,24 +259,22 @@ class _SnippetPanelState extends State<SnippetPanel> {
                   children: [
                     Text(_error!, textAlign: TextAlign.center),
                     const SizedBox(height: 12),
-                    FilledButton(onPressed: _loadSnippets, child: const Text('Tekrar dene')),
+                    FilledButton(onPressed: _loadSnippets, child: Text(tr('Tekrar dene'))),
                   ],
                 ),
               ),
             ),
           )
         else if (_filteredSnippets.isEmpty)
-          const Expanded(
-            child: Center(child: Text('Henüz snippet yok.')),
-          )
+          _fill(inline, Center(child: Text(tr('Henüz snippet yok.'))))
         else
-          Expanded(child: _buildList()),
+          inline ? _buildList() : Expanded(child: _buildList()),
       ],
     );
 
     if (widget.compact) {
       return Container(
-        height: panelHeight,
+        height: widget.height ?? 280,
         decoration: BoxDecoration(
           color: AppColors.card,
           border: Border(top: BorderSide(color: AppColors.border)),
@@ -278,7 +289,7 @@ class _SnippetPanelState extends State<SnippetPanel> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
-      child: SizedBox(height: panelHeight, child: content),
+      child: content,
     );
   }
 }
@@ -344,14 +355,14 @@ class _SnippetCard extends StatelessWidget {
             TextButton(style: actionStyle, onPressed: onPaste, child: const Text('PASTE')),
           ],
           IconButton(
-            tooltip: 'Düzenle',
+            tooltip: tr('Düzenle'),
             onPressed: onEdit,
             icon: const Icon(Icons.edit_outlined, size: 18),
             visualDensity: VisualDensity.compact,
             color: AppColors.greenMuted,
           ),
           IconButton(
-            tooltip: 'Sil',
+            tooltip: tr('Sil'),
             onPressed: onDelete,
             icon: const Icon(Icons.delete_outline, size: 18),
             visualDensity: VisualDensity.compact,

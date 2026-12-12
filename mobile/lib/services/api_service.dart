@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../i18n/i18n.dart';
 import '../models/snippet.dart';
 import '../models/server_profile.dart';
 import 'api_config.dart';
@@ -32,7 +33,7 @@ class ApiService {
     return headers;
   }
 
-  Map<String, dynamic> _parseBody(http.Response response, {String fallback = 'API isteği başarısız'}) {
+  Map<String, dynamic> _parseBody(http.Response response, {String? fallback}) {
     Map<String, dynamic>? body;
 
     try {
@@ -46,21 +47,21 @@ class ApiService {
       if (response.statusCode >= 400) {
         throw Exception(
           response.statusCode == 429
-              ? 'Çok fazla istek gönderildi. Lütfen kısa bir süre bekleyin.'
-              : 'API isteği başarısız (HTTP ${response.statusCode}).',
+              ? tr('Çok fazla istek gönderildi. Lütfen kısa bir süre bekleyin.')
+              : tr('API isteği başarısız (HTTP {status}).', {'status': response.statusCode}),
         );
       }
-      throw Exception('API yanıtı okunamadı.');
+      throw Exception(tr('API yanıtı okunamadı.'));
     }
 
     if (response.statusCode >= 400) {
-      throw Exception(body['error'] ?? fallback);
+      throw Exception(body['error'] ?? fallback ?? tr('API isteği başarısız'));
     }
 
     return body;
   }
 
-  Future<Map<String, dynamic>> _decodeJson(http.Response response, {String fallback = 'API isteği başarısız'}) async {
+  Future<Map<String, dynamic>> _decodeJson(http.Response response, {String? fallback}) async {
     return _parseBody(response, fallback: fallback);
   }
 
@@ -69,7 +70,7 @@ class ApiService {
   }
 
   Future<http.Response> _send(Future<http.Response> request) async {
-    const unreachable = 'API sunucusuna ulaşılamıyor. Bağlantı ve sunucunun çalıştığını kontrol edin.';
+    final unreachable = tr('API sunucusuna ulaşılamıyor. Bağlantı ve sunucunun çalıştığını kontrol edin.');
 
     try {
       return await request.timeout(_requestTimeout);
@@ -86,7 +87,7 @@ class ApiService {
     final currentRefreshToken = refreshToken;
 
     if (currentRefreshToken == null) {
-      throw Exception('Oturum süresi doldu.');
+      throw Exception(tr('Oturum süresi doldu.'));
     }
 
     final response = await _send(http.post(
@@ -95,7 +96,7 @@ class ApiService {
       body: jsonEncode({'refreshToken': currentRefreshToken}),
     ));
 
-    final body = _parseBody(response, fallback: 'Oturum yenilenemedi');
+    final body = _parseBody(response, fallback: tr('Oturum yenilenemedi'));
     _applySessionBody(body);
 
     if (persistSession != null) {
@@ -122,7 +123,7 @@ class ApiService {
       () => http.get(Uri.parse('$baseUrl/auth/me'), headers: _headers(auth: true)),
     );
 
-    return _decodeJson(response, fallback: 'Oturum doğrulanamadı');
+    return _decodeJson(response, fallback: tr('Oturum doğrulanamadı'));
   }
 
   Future<void> logoutRemote() async {
@@ -150,7 +151,7 @@ class ApiService {
       }),
     ));
 
-    final body = await _decodeJson(response, fallback: 'Giriş başarısız');
+    final body = await _decodeJson(response, fallback: tr('Giriş başarısız'));
 
     if (body['requiresSecuritySetup'] == true) {
       return body;
@@ -165,7 +166,7 @@ class ApiService {
     final refresh = body['refreshToken'];
 
     if (access is! String || refresh is! String || access.isEmpty || refresh.isEmpty) {
-      throw Exception('Sunucu yanıtı geçersiz: oturum belirteçleri eksik.');
+      throw Exception(tr('Sunucu yanıtı geçersiz: oturum belirteçleri eksik.'));
     }
 
     accessToken = access;
@@ -190,7 +191,7 @@ class ApiService {
       }),
     ));
 
-    final body = await _decodeJson(response, fallback: 'Kayıt başarısız');
+    final body = await _decodeJson(response, fallback: tr('Kayıt başarısız'));
     _applySessionBody(body);
     return body;
   }
@@ -202,7 +203,7 @@ class ApiService {
       body: jsonEncode({'email': email}),
     ));
 
-    final body = await _decodeJson(response, fallback: 'Güvenlik sorusu alınamadı');
+    final body = await _decodeJson(response, fallback: tr('Güvenlik sorusu alınamadı'));
     return body['securityQuestionId'] as String;
   }
 
@@ -221,7 +222,7 @@ class ApiService {
       }),
     ));
 
-    await _decodeJson(response, fallback: 'Parola sıfırlanamadı');
+    await _decodeJson(response, fallback: tr('Parola sıfırlanamadı'));
   }
 
   Future<Map<String, dynamic>> completeSecuritySetupWithToken({
@@ -240,7 +241,7 @@ class ApiService {
       }),
     ));
 
-    final body = await _decodeJson(response, fallback: 'Güvenlik sorusu kaydedilemedi');
+    final body = await _decodeJson(response, fallback: tr('Güvenlik sorusu kaydedilemedi'));
     _applySessionBody(body);
     return body;
   }
@@ -261,7 +262,7 @@ class ApiService {
       ),
     );
 
-    await _decodeJson(response, fallback: 'Güvenlik sorusu kaydedilemedi');
+    await _decodeJson(response, fallback: tr('Güvenlik sorusu kaydedilemedi'));
   }
 
   Future<List<ServerProfile>> listProfiles() async {
@@ -269,7 +270,7 @@ class ApiService {
       () => http.get(Uri.parse('$baseUrl/profiles'), headers: _headers(auth: true)),
     );
 
-    final body = await _decodeJson(response, fallback: 'Profiller alınamadı');
+    final body = await _decodeJson(response, fallback: tr('Profiller alınamadı'));
 
     final profiles = body['profiles'] as List<dynamic>;
     return profiles.map((item) => ServerProfile.fromJson(item as Map<String, dynamic>)).toList();
@@ -306,7 +307,7 @@ class ApiService {
       ),
     );
 
-    final body = await _decodeJson(response, fallback: 'Profil oluşturulamadı');
+    final body = await _decodeJson(response, fallback: tr('Profil oluşturulamadı'));
 
     return ServerProfile.fromJson(body['profile'] as Map<String, dynamic>);
   }
@@ -319,7 +320,10 @@ class ApiService {
     required String username,
     String? authType,
     bool? savePassword,
+    bool? savePassphrase,
     String? password,
+    String? passphrase,
+    String? privateKey,
   }) async {
     final response = await _authorizedRequest(
       () => http.put(
@@ -332,12 +336,15 @@ class ApiService {
           'username': username,
           if (authType != null) 'authType': authType,
           if (savePassword != null) 'savePassword': savePassword,
+          if (savePassphrase != null) 'savePassphrase': savePassphrase,
           if (password != null) 'password': password,
+          if (passphrase != null) 'passphrase': passphrase,
+          if (privateKey != null) 'privateKey': privateKey,
         }),
       ),
     );
 
-    final body = await _decodeJson(response, fallback: 'Sunucu güncellenemedi');
+    final body = await _decodeJson(response, fallback: tr('Sunucu güncellenemedi'));
 
     return ServerProfile.fromJson(body['profile'] as Map<String, dynamic>);
   }
@@ -348,7 +355,7 @@ class ApiService {
     );
 
     if (response.statusCode >= 400) {
-      _parseBody(response, fallback: 'Sunucu silinemedi');
+      _parseBody(response, fallback: tr('Sunucu silinemedi'));
     }
   }
 
@@ -357,7 +364,7 @@ class ApiService {
       () => http.get(Uri.parse('$baseUrl/snippets'), headers: _headers(auth: true)),
     );
 
-    final body = await _decodeJson(response, fallback: 'Snippet listesi alınamadı');
+    final body = await _decodeJson(response, fallback: tr('Snippet listesi alınamadı'));
 
     final snippets = body['snippets'] as List<dynamic>;
     return snippets.map((item) => Snippet.fromJson(item as Map<String, dynamic>)).toList();
@@ -375,7 +382,7 @@ class ApiService {
       ),
     );
 
-    final body = await _decodeJson(response, fallback: 'Snippet oluşturulamadı');
+    final body = await _decodeJson(response, fallback: tr('Snippet oluşturulamadı'));
 
     return Snippet.fromJson(body['snippet'] as Map<String, dynamic>);
   }
@@ -393,7 +400,7 @@ class ApiService {
       ),
     );
 
-    final body = await _decodeJson(response, fallback: 'Snippet güncellenemedi');
+    final body = await _decodeJson(response, fallback: tr('Snippet güncellenemedi'));
 
     return Snippet.fromJson(body['snippet'] as Map<String, dynamic>);
   }
@@ -409,7 +416,7 @@ class ApiService {
         ),
       );
 
-      await _decodeJson(response, fallback: 'Snippet sırası güncellenemedi');
+      await _decodeJson(response, fallback: tr('Snippet sırası güncellenemedi'));
     }
 
     return listSnippets();
@@ -421,7 +428,7 @@ class ApiService {
     );
 
     if (response.statusCode >= 400) {
-      _parseBody(response, fallback: 'Snippet silinemedi');
+      _parseBody(response, fallback: tr('Snippet silinemedi'));
     }
   }
 }

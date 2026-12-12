@@ -1,8 +1,13 @@
+import '../i18n/i18n.dart';
+
 class SecurityQuestion {
-  const SecurityQuestion(this.id, this.label);
+  const SecurityQuestion(this.id, this._turkishLabel);
 
   final String id;
-  final String label;
+  final String _turkishLabel;
+
+  /// Geçerli dile göre, çağrıldığı anda çevrilir.
+  String get label => tr(_turkishLabel);
 }
 
 const securityQuestions = <SecurityQuestion>[

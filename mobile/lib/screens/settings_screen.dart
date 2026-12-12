@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../i18n/i18n.dart';
+import '../i18n/language_section.dart';
 import '../services/auth_service.dart';
 import '../services/profiles_controller.dart';
 import '../services/snippet_service.dart';
 import '../theme/appearance_themes.dart';
 import '../theme/app_theme.dart';
+import 'server_ops/server_ops_features_settings_section.dart';
 import 'settings_pages.dart';
 
 /// Masaüstündeki ayarlar penceresindeki bölümlerin menü olarak karşılığı.
@@ -34,44 +37,35 @@ class SettingsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text('Ayarlar', style: Theme.of(context).textTheme.headlineSmall),
+            Text(tr('Ayarlar'), style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 16),
             SettingsTile(
-              icon: Icons.person_outline,
-              title: 'Hesap',
-              subtitle: 'Oturum ve bulut senkronizasyonu',
-              onTap: () => _open(
-                context,
-                AccountSettingsPage(authService: authService, onLogout: onLogout),
-              ),
-            ),
-            SettingsTile(
               icon: Icons.palette_outlined,
-              title: 'Temalar',
+              title: tr('Temalar'),
               subtitle: ThemeController.instance.theme.name,
               onTap: () => _open(context, const ThemesSettingsPage()),
             ),
             SettingsTile(
               icon: Icons.swap_vert,
-              title: 'Sunucu profilleri',
-              subtitle: 'JSON olarak içe veya dışa aktar',
+              title: tr('Sunucu profilleri'),
+              subtitle: tr('JSON olarak içe veya dışa aktar'),
               onTap: () => _open(context, ProfilesSettingsPage(profiles: profiles)),
             ),
             SettingsTile(
               icon: Icons.data_object,
-              title: 'Snippet\'ler',
-              subtitle: 'Tüm sunucularda paylaşılan komutlar',
+              title: tr('Snippet\'ler'),
+              subtitle: tr('Tüm sunucularda paylaşılan komutlar'),
               onTap: () => _open(context, SnippetsSettingsPage(snippetService: snippetService)),
             ),
-            SettingsTile(
-              icon: Icons.logout,
-              title: 'Çıkış yap',
-              subtitle: 'Oturumu kapat',
-              onTap: () async {
-                await authService.logout();
-                if (context.mounted) onLogout();
-              },
+            const SizedBox(height: 4),
+            const LanguageSection(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
+              child: Text(tr('Sunucu araçları'), style: Theme.of(context).textTheme.titleMedium),
             ),
+            const ServerOpsFeaturesSettingsSection(),
+            const SizedBox(height: 16),
+            AccountSection(authService: authService, onLogout: onLogout),
           ],
         ),
       ),

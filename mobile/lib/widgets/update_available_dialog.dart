@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ota_update/ota_update.dart';
 
+import '../i18n/i18n.dart';
 import '../services/release_check_service.dart';
 import '../theme/app_theme.dart';
 
@@ -27,7 +28,7 @@ Future<void> showUpdateAvailableDialog(
             setState(() {
               downloading = true;
               progress = 0;
-              statusMessage = 'İndiriliyor…';
+              statusMessage = tr('İndiriliyor…');
             });
 
             try {
@@ -42,20 +43,20 @@ Future<void> showUpdateAvailableDialog(
                 setState(() {
                   switch (event.status) {
                     case OtaStatus.DOWNLOADING:
-                      progress = event.value ?? 0;
-                      statusMessage = 'İndiriliyor… $progress%';
+                      progress = int.tryParse(event.value ?? '') ?? 0;
+                      statusMessage = tr('İndiriliyor… {progress}%', {'progress': progress});
                       break;
                     case OtaStatus.INSTALLING:
-                      statusMessage = 'Kurulum ekranı açılıyor…';
+                      statusMessage = tr('Kurulum ekranı açılıyor…');
                       break;
                     case OtaStatus.PERMISSION_NOT_GRANTED_ERROR:
                       statusMessage =
-                          'APK kurulum izni gerekli. Ayarlardan bilinmeyen kaynaklara izin verin.';
+                          tr('APK kurulum izni gerekli. Ayarlardan bilinmeyen kaynaklara izin verin.');
                       downloading = false;
                       break;
                     case OtaStatus.INTERNAL_ERROR:
                     case OtaStatus.DOWNLOAD_ERROR:
-                      statusMessage = 'Güncelleme başarısız. Daha sonra tekrar deneyin.';
+                      statusMessage = tr('Güncelleme başarısız. Daha sonra tekrar deneyin.');
                       downloading = false;
                       break;
                     default:
@@ -67,7 +68,7 @@ Future<void> showUpdateAvailableDialog(
               if (context.mounted) {
                 setState(() {
                   downloading = false;
-                  statusMessage = 'Güncelleme başarısız.';
+                  statusMessage = tr('Güncelleme başarısız.');
                 });
               }
             }
@@ -75,17 +76,20 @@ Future<void> showUpdateAvailableDialog(
 
           return AlertDialog(
             backgroundColor: AppColors.card,
-            title: const Text('Güncelleme mevcut'),
+            title: Text(tr('Güncelleme mevcut')),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Yeni sürüm hazır. APK indirilip sistem kurulum ekranı açılacak (ekip içi dağıtım).',
+                Text(
+                  tr('Yeni sürüm hazır. APK indirilip sistem kurulum ekranı açılacak (ekip içi dağıtım).'),
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Kurulu: ${update.currentVersion} → Yeni: ${update.latestVersion ?? '—'}',
+                  tr('Kurulu: {current} → Yeni: {latest}', {
+                    'current': update.currentVersion,
+                    'latest': update.latestVersion ?? '—',
+                  }),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 if (update.releaseNotes != null && update.releaseNotes!.isNotEmpty) ...[
@@ -108,11 +112,11 @@ Future<void> showUpdateAvailableDialog(
             actions: [
               TextButton(
                 onPressed: downloading ? null : () => Navigator.of(dialogContext).pop(),
-                child: const Text('Sonra'),
+                child: Text(tr('Sonra')),
               ),
               FilledButton(
                 onPressed: downloading ? null : () => startOta(),
-                child: Text(downloading ? 'İndiriliyor…' : 'Güncelle'),
+                child: Text(downloading ? tr('İndiriliyor…') : tr('Güncelle')),
               ),
             ],
           );

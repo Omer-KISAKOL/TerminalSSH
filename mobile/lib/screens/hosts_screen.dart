@@ -1,6 +1,8 @@
+import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter/material.dart';
 
 import '../models/server_profile.dart';
+import '../i18n/i18n.dart';
 import '../services/profiles_controller.dart';
 import '../services/workspace_controller.dart';
 import '../theme/app_theme.dart';
@@ -56,10 +58,20 @@ class _HostsScreenState extends State<HostsScreen> {
     widget.onSessionOpened();
   }
 
+  /// Kayıtlı kimlik bilgisi eksikse (parola / anahtar / anahtar parolası) bağlanmadan önce sorulur.
+  bool _needsCredentials(ServerProfile profile) {
+    if (profile.authType == 'privateKey') {
+      final key = profile.privateKey ?? '';
+      if (key.trim().isEmpty) return true;
+      return SSHKeyPair.isEncryptedPem(key) && (profile.passphrase ?? '').isEmpty;
+    }
+    return (profile.password ?? '').isEmpty;
+  }
+
   Future<void> _connect(ServerProfile profile) async {
     var resolved = profile;
 
-    if (profile.password == null || profile.password!.isEmpty) {
+    if (_needsCredentials(profile)) {
       final result = await ConnectServerSheet.show(
         context,
         profile: profile,
@@ -84,6 +96,10 @@ class _HostsScreenState extends State<HostsScreen> {
         username: result.username,
         savePassword: result.savePassword,
         password: result.password,
+        authType: result.authType,
+        savePassphrase: result.savePassphrase,
+        passphrase: result.passphrase,
+        privateKey: result.privateKey,
       );
       if (!mounted) return;
       _openSession(result.toProfile(id: created.id));
@@ -109,8 +125,12 @@ class _HostsScreenState extends State<HostsScreen> {
         username: result.username,
         savePassword: result.savePassword,
         password: result.password,
+        authType: result.authType,
+        savePassphrase: result.savePassphrase,
+        passphrase: result.passphrase,
+        privateKey: result.privateKey,
       );
-      _showMessage('Sunucu güncellendi.');
+      _showMessage(tr('Sunucu güncellendi.'));
     } catch (error) {
       _showMessage(_clean(error));
     }
@@ -120,14 +140,14 @@ class _HostsScreenState extends State<HostsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sunucuyu sil'),
-        content: Text('"${profile.name}" sunucusunu silmek istiyor musunuz? Bu işlem geri alınamaz.'),
+        title: Text(tr('Sunucuyu sil')),
+        content: Text(tr('"{name}" sunucusunu silmek istiyor musunuz? Bu işlem geri alınamaz.', {'name': profile.name})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('İptal')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('İptal'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.danger, foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sil'),
+            child: Text(tr('Sil')),
           ),
         ],
       ),
@@ -138,7 +158,7 @@ class _HostsScreenState extends State<HostsScreen> {
     try {
       await widget.profiles.remove(profile);
       widget.workspace.closeForProfile(profile.id);
-      _showMessage('Sunucu silindi.');
+      _showMessage(tr('Sunucu silindi.'));
     } catch (error) {
       _showMessage(_clean(error));
     }
@@ -166,7 +186,7 @@ class _HostsScreenState extends State<HostsScreen> {
         return Scaffold(
           backgroundColor: AppColors.background,
           floatingActionButton: FloatingActionButton(
-            tooltip: 'Sunucu ekle',
+            tooltip: tr('Sunucu ekle'),
             onPressed: _addServer,
             child: const Icon(Icons.add),
           ),
@@ -185,10 +205,10 @@ class _HostsScreenState extends State<HostsScreen> {
                           Icon(Icons.dns_outlined, color: AppColors.greenSoft, size: 22),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: Text('Sunucular', style: Theme.of(context).textTheme.titleLarge),
+                            child: Text(tr('Sunucular'), style: Theme.of(context).textTheme.titleLarge),
                           ),
                           IconButton(
-                            tooltip: 'Ada göre sırala',
+                            tooltip: tr('Ada göre sırala'),
                             onPressed: controller.sortByName,
                             icon: Icon(Icons.sort_by_alpha, color: AppColors.greenSoft),
                           ),
@@ -203,7 +223,7 @@ class _HostsScreenState extends State<HostsScreen> {
                         onChanged: (value) => setState(() => _query = value),
                         style: TextStyle(color: AppColors.text),
                         decoration: InputDecoration(
-                          hintText: 'Sunucu ara…',
+                          hintText: tr('Sunucu ara…'),
                           prefixIcon: Icon(Icons.search, color: AppColors.greenMuted),
                           filled: true,
                           fillColor: AppColors.card,
@@ -231,7 +251,7 @@ class _HostsScreenState extends State<HostsScreen> {
                             children: [
                               Text(controller.error!, textAlign: TextAlign.center),
                               const SizedBox(height: 12),
-                              FilledButton(onPressed: controller.refresh, child: const Text('Tekrar dene')),
+                              FilledButton(onPressed: controller.refresh, child: Text(tr('Tekrar dene'))),
                             ],
                           ),
                         ),
@@ -242,7 +262,7 @@ class _HostsScreenState extends State<HostsScreen> {
                       hasScrollBody: false,
                       child: Center(
                         child: Text(
-                          'Kayıtlı sunucu bulunamadı.',
+                          tr('Kayıtlı sunucu bulunamadı.'),
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ),

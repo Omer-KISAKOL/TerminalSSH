@@ -1,5 +1,10 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../i18n/i18n.dart';
 import '../models/server_profile.dart';
 import '../theme/app_theme.dart';
 import 'password_field.dart';
@@ -55,7 +60,11 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
   late final TextEditingController _portController;
   late final TextEditingController _usernameController;
   late final TextEditingController _passwordController;
+  late final TextEditingController _privateKeyController;
+  late final TextEditingController _passphraseController;
   late bool _savePassword;
+  late bool _savePassphrase;
+  late String _authType;
   String? _error;
 
   bool get _connectOnly => widget.mode == ServerSheetMode.connect;
@@ -69,7 +78,32 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
     _portController = TextEditingController(text: '${profile?.port ?? 22}');
     _usernameController = TextEditingController(text: profile?.username ?? '');
     _passwordController = TextEditingController(text: profile?.password ?? '');
+    _privateKeyController = TextEditingController(text: profile?.privateKey ?? '');
+    _passphraseController = TextEditingController(text: profile?.passphrase ?? '');
     _savePassword = profile?.savePassword ?? true;
+    _savePassphrase = profile?.savePassphrase ?? false;
+    _authType = profile?.authType ?? 'password';
+  }
+
+  bool get _isKey => _authType == 'privateKey';
+
+  Future<void> _pickKeyFile() async {
+    try {
+      final picked = await FilePicker.platform.pickFiles(withData: true);
+      final file = picked?.files.single;
+      if (file == null) return;
+      final bytes = file.bytes ?? (file.path != null ? await File(file.path!).readAsBytes() : null);
+      if (bytes == null) {
+        setState(() => _error = tr('Anahtar dosyası okunamadı.'));
+        return;
+      }
+      setState(() {
+        _privateKeyController.text = utf8.decode(bytes, allowMalformed: true).trim();
+        _error = null;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _error = tr('Anahtar dosyası okunamadı.'));
+    }
   }
 
   @override
@@ -79,28 +113,30 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
     _portController.dispose();
     _usernameController.dispose();
     _passwordController.dispose();
+    _privateKeyController.dispose();
+    _passphraseController.dispose();
     super.dispose();
   }
 
   String get _title {
     switch (widget.mode) {
       case ServerSheetMode.add:
-        return 'Sunucu ekle';
+        return tr('Sunucu ekle');
       case ServerSheetMode.edit:
-        return 'Sunucuyu düzenle';
+        return tr('Sunucuyu düzenle');
       case ServerSheetMode.connect:
-        return 'Sunucuya bağlan';
+        return tr('Sunucuya bağlan');
     }
   }
 
   String get _submitLabel {
     switch (widget.mode) {
       case ServerSheetMode.add:
-        return 'Kaydet ve bağlan';
+        return tr('Kaydet ve bağlan');
       case ServerSheetMode.edit:
-        return 'Kaydet';
+        return tr('Kaydet');
       case ServerSheetMode.connect:
-        return 'Bağlan';
+        return tr('Bağlan');
     }
   }
 
@@ -110,17 +146,22 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
     final port = int.tryParse(_portController.text.trim());
 
     if (host.isEmpty) {
-      setState(() => _error = 'Adres gerekli.');
+      setState(() => _error = tr('Adres gerekli.'));
       return;
     }
 
     if (port == null || port < 1 || port > 65535) {
-      setState(() => _error = 'Port 1-65535 arasında olmalıdır.');
+      setState(() => _error = tr('Port 1-65535 arasında olmalıdır.'));
       return;
     }
 
     if (username.isEmpty) {
-      setState(() => _error = 'Kullanıcı adı gerekli.');
+      setState(() => _error = tr('Kullanıcı adı gerekli.'));
+      return;
+    }
+
+    if (_isKey && _privateKeyController.text.trim().isEmpty && widget.profile?.hasSavedPrivateKey != true) {
+      setState(() => _error = tr('Özel anahtar gerekli.'));
       return;
     }
 
@@ -134,14 +175,16 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
         username: username,
         password: _passwordController.text,
         savePassword: _connectOnly ? false : _savePassword,
+        authType: _authType,
+        privateKey: _privateKeyController.text.trim(),
+        passphrase: _passphraseController.text,
+        savePassphrase: _connectOnly ? false : _savePassphrase,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isKeyProfile = widget.profile?.authType == 'privateKey';
-
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       child: Column(
@@ -153,14 +196,14 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
           if (!_connectOnly) ...[
             TextField(
               controller: _nameController,
-              decoration: const InputDecoration(labelText: 'Sunucu adı'),
+              decoration: InputDecoration(labelText: tr('Sunucu adı')),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _hostController,
               keyboardType: TextInputType.url,
               autocorrect: false,
-              decoration: const InputDecoration(labelText: 'Adres'),
+              decoration: InputDecoration(labelText: tr('Adres')),
             ),
             const SizedBox(height: 12),
             Row(
@@ -178,24 +221,72 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
                   child: TextField(
                     controller: _usernameController,
                     autocorrect: false,
-                    decoration: const InputDecoration(labelText: 'Kullanıcı'),
+                    decoration: InputDecoration(labelText: tr('Kullanıcı')),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
           ],
-          if (isKeyProfile && widget.mode == ServerSheetMode.edit)
-            Text(
-              'Bu sunucu özel anahtar ile giriş yapıyor; anahtar bilgileri değiştirilmez.',
-              style: Theme.of(context).textTheme.bodySmall,
-            )
-          else ...[
+          if (!_connectOnly)
+            SegmentedButton<String>(
+              segments: [
+                ButtonSegment(value: 'password', label: Text(tr('Parola')), icon: const Icon(Icons.password)),
+                ButtonSegment(value: 'privateKey', label: Text(tr('Özel anahtar')), icon: const Icon(Icons.key)),
+              ],
+              selected: {_authType},
+              onSelectionChanged: (value) => setState(() => _authType = value.first),
+            ),
+          if (!_connectOnly) const SizedBox(height: 12),
+          if (_isKey) ...[
+            if (!_connectOnly || _privateKeyController.text.trim().isEmpty) ...[
+            TextField(
+              controller: _privateKeyController,
+              minLines: 3,
+              maxLines: 6,
+              autocorrect: false,
+              enableSuggestions: false,
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+              decoration: InputDecoration(
+                labelText: tr('Özel anahtar (PEM / OpenSSH)'),
+                hintText: widget.mode == ServerSheetMode.edit && widget.profile?.hasSavedPrivateKey == true
+                    ? tr('Boş bırakılırsa mevcut anahtar korunur')
+                    : '-----BEGIN OPENSSH PRIVATE KEY-----',
+                alignLabelWithHint: true,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: _pickKeyFile,
+                icon: const Icon(Icons.folder_open),
+                label: Text(tr('Dosyadan seç')),
+              ),
+            ),
+            const SizedBox(height: 12),
+            ],
+            PasswordField(
+              controller: _passphraseController,
+              labelText: tr('Anahtar parolası (varsa)'),
+              hintText: widget.mode == ServerSheetMode.edit && widget.profile?.hasSavedPassphrase == true
+                  ? tr('Boş bırakılırsa mevcut parola korunur')
+                  : null,
+            ),
+            if (!_connectOnly)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _savePassphrase,
+                onChanged: (value) => setState(() => _savePassphrase = value),
+                activeThumbColor: AppColors.green,
+                title: Text(tr('Anahtar parolasını kaydet')),
+              ),
+          ] else ...[
             PasswordField(
               controller: _passwordController,
-              labelText: 'SSH parolası',
+              labelText: tr('SSH parolası'),
               hintText: widget.mode == ServerSheetMode.edit && widget.profile?.hasSavedPassword == true
-                  ? 'Boş bırakılırsa mevcut parola korunur'
+                  ? tr('Boş bırakılırsa mevcut parola korunur')
                   : null,
             ),
             if (!_connectOnly)
@@ -203,10 +294,10 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
                 contentPadding: EdgeInsets.zero,
                 value: _savePassword,
                 onChanged: (value) => setState(() => _savePassword = value),
-                activeColor: AppColors.green,
-                title: const Text('Parolayı kaydet'),
+                activeThumbColor: AppColors.green,
+                title: Text(tr('Parolayı kaydet')),
                 subtitle: Text(
-                  'Kapalıysa her bağlantıda parola sorulur.',
+                  tr('Kapalıysa her bağlantıda parola sorulur.'),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -234,8 +325,16 @@ class ConnectServerResult {
     required this.username,
     required this.password,
     required this.savePassword,
+    this.authType = 'password',
+    this.privateKey = '',
+    this.passphrase = '',
+    this.savePassphrase = false,
   });
 
+  final String authType;
+  final String privateKey;
+  final String passphrase;
+  final bool savePassphrase;
   final String name;
   final String host;
   final int port;
@@ -250,13 +349,15 @@ class ConnectServerResult {
       host: host,
       port: port,
       username: username,
-      authType: 'password',
+      authType: authType,
       savePassword: savePassword,
-      savePassphrase: false,
+      savePassphrase: savePassphrase,
       hasSavedPassword: password.isNotEmpty,
-      hasSavedPassphrase: false,
-      hasSavedPrivateKey: false,
+      hasSavedPassphrase: passphrase.isNotEmpty,
+      hasSavedPrivateKey: privateKey.isNotEmpty,
       password: password.isEmpty ? null : password,
+      passphrase: passphrase.isEmpty ? null : passphrase,
+      privateKey: privateKey.isEmpty ? null : privateKey,
     );
   }
 }

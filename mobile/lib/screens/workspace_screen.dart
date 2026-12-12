@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../i18n/i18n.dart';
 import '../services/snippet_service.dart';
 import '../services/workspace_controller.dart';
 import '../theme/app_theme.dart';
+import '../models/server_profile.dart';
+import 'server_ops/server_ops_screen.dart';
+import 'sftp/sftp_screen.dart';
 import 'terminal_screen.dart';
 
 /// Açık sunucu oturumlarını masaüstündeki gibi sekmeler halinde gösterir.
@@ -19,6 +23,16 @@ class WorkspaceScreen extends StatelessWidget {
 
   /// Yeni sekme için Sunucular ekranına geçer.
   final VoidCallback onPickServer;
+
+  void _openFiles(BuildContext context, ServerProfile profile) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => SftpScreen(profile: profile)));
+  }
+
+  void _openServerOps(BuildContext context, ServerProfile profile, void Function(String) run) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => ServerOpsScreen(profile: profile, onRunCommand: run)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,10 +53,10 @@ class WorkspaceScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.terminal, size: 48, color: AppColors.greenMuted),
                       const SizedBox(height: 12),
-                      Text('Açık oturum yok', style: Theme.of(context).textTheme.titleMedium),
+                      Text(tr('Açık oturum yok'), style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 4),
                       Text(
-                        'Bir sunucuya bağlandığınızda burada sekme olarak açılır.',
+                        tr('Bir sunucuya bağlandığınızda burada sekme olarak açılır.'),
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
@@ -50,7 +64,7 @@ class WorkspaceScreen extends StatelessWidget {
                       FilledButton.icon(
                         onPressed: onPickServer,
                         icon: const Icon(Icons.dns_outlined),
-                        label: const Text('Sunucu seç'),
+                        label: Text(tr('Sunucu seç')),
                       ),
                     ],
                   ),
@@ -77,6 +91,8 @@ class WorkspaceScreen extends StatelessWidget {
                           key: ValueKey(session.id),
                           profile: session.profile,
                           snippetService: snippetService,
+                          onOpenFiles: (profile) => _openFiles(context, profile),
+                          onOpenServerOps: (profile, run) => _openServerOps(context, profile, run),
                         ),
                     ],
                   ),
@@ -120,7 +136,7 @@ class _TabBar extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Yeni sekme',
+            tooltip: tr('Yeni sekme'),
             onPressed: onAdd,
             icon: Icon(Icons.add, color: AppColors.green),
           ),
@@ -175,7 +191,7 @@ class _Tab extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Sekmeyi kapat',
+                  tooltip: tr('Sekmeyi kapat'),
                   onPressed: onClose,
                   icon: Icon(Icons.close, size: 16, color: AppColors.textMuted),
                   padding: EdgeInsets.zero,

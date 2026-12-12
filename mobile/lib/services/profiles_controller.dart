@@ -36,6 +36,10 @@ class ProfilesController extends ChangeNotifier {
     required String username,
     required bool savePassword,
     String? password,
+    String authType = 'password',
+    bool savePassphrase = false,
+    String? passphrase,
+    String? privateKey,
   }) async {
     final profile = await service.createProfile(
       name: name,
@@ -44,6 +48,10 @@ class ProfilesController extends ChangeNotifier {
       username: username,
       savePassword: savePassword,
       password: password,
+      authType: authType,
+      savePassphrase: savePassphrase,
+      passphrase: passphrase,
+      privateKey: privateKey,
     );
     profiles = [...profiles, profile];
     notifyListeners();
@@ -58,6 +66,10 @@ class ProfilesController extends ChangeNotifier {
     required String username,
     required bool savePassword,
     String? password,
+    String? authType,
+    bool savePassphrase = false,
+    String? passphrase,
+    String? privateKey,
   }) async {
     final profile = await service.updateProfile(
       existing,
@@ -67,6 +79,10 @@ class ProfilesController extends ChangeNotifier {
       username: username,
       savePassword: savePassword,
       password: password,
+      authType: authType,
+      savePassphrase: savePassphrase,
+      passphrase: passphrase,
+      privateKey: privateKey,
     );
     profiles = [for (final item in profiles) item.id == existing.id ? profile : item];
     notifyListeners();
