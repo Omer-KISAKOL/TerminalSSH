@@ -34,7 +34,7 @@ Future<void> showUpdateAvailableDialog(
             try {
               await for (final event in OtaUpdate().execute(
                 url,
-                destinationFilename: 'terminalssh-update.apk',
+                destinationFilename: 'sist-update.apk',
               )) {
                 if (!context.mounted) {
                   return;

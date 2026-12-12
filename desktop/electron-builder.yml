@@ -20,6 +20,9 @@ extraResources:
   - from: resources/icons/icon.png
     to: icons/icon.png
 
+rpm:
+  artifactName: SIST-${version}.${arch}.${ext}
+
 linux:
   target:
     - AppImage

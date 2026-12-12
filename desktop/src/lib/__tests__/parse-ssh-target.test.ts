@@ -4,9 +4,9 @@ import { parseSshTarget, parseSshTargetWithUser } from '../parse-ssh-target'
 
 describe('parseSshTarget', () => {
   it.each([
-    ['ssh root@tso-app', { username: 'root', host: 'tso-app', port: null }],
-    ['root@tso-app', { username: 'root', host: 'tso-app', port: null }],
-    ['  SSH   root@tso-app  ', { username: 'root', host: 'tso-app', port: null }],
+    ['ssh root@ornek-sunucu', { username: 'root', host: 'ornek-sunucu', port: null }],
+    ['root@ornek-sunucu', { username: 'root', host: 'ornek-sunucu', port: null }],
+    ['  SSH   root@ornek-sunucu  ', { username: 'root', host: 'ornek-sunucu', port: null }],
     ['ssh -p 2222 root@host', { username: 'root', host: 'host', port: 2222 }],
     ['ssh -p2222 root@host', { username: 'root', host: 'host', port: 2222 }],
     ['ssh root@host -p 2222', { username: 'root', host: 'host', port: 2222 }],
@@ -23,14 +23,14 @@ describe('parseSshTarget', () => {
       { username: 'root', host: 'host', port: null },
     ],
     ['ssh root@host uptime', { username: 'root', host: 'host', port: null }],
-    ['ssh tso-app', { username: '', host: 'tso-app', port: null }],
+    ['ssh ornek-sunucu', { username: '', host: 'ornek-sunucu', port: null }],
     ['user@domain.com@host', { username: 'user@domain.com', host: 'host', port: null }],
   ])('%s', (input, expected) => {
     expect(parseSshTarget(input)).toEqual(expected)
   })
 
   it('port belirtilmezse null döner (varsayılan 22 çağıranda kalır)', () => {
-    expect(parseSshTarget('root@tso-app')?.port).toBeNull()
+    expect(parseSshTarget('root@ornek-sunucu')?.port).toBeNull()
   })
 
   it.each([
@@ -56,15 +56,15 @@ describe('parseSshTarget', () => {
 
 describe('parseSshTargetWithUser', () => {
   it('kullanıcı adı içeren hedefleri döndürür', () => {
-    expect(parseSshTargetWithUser('ssh root@tso-app')).toEqual({
+    expect(parseSshTargetWithUser('ssh root@ornek-sunucu')).toEqual({
       username: 'root',
-      host: 'tso-app',
+      host: 'ornek-sunucu',
       port: null,
     })
   })
 
   it('kullanıcı adı yoksa null döner', () => {
-    expect(parseSshTargetWithUser('tso-app')).toBeNull()
-    expect(parseSshTargetWithUser('ssh tso-app')).toBeNull()
+    expect(parseSshTargetWithUser('ornek-sunucu')).toBeNull()
+    expect(parseSshTargetWithUser('ssh ornek-sunucu')).toBeNull()
   })
 })

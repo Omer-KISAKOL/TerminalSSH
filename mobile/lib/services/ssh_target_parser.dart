@@ -1,4 +1,4 @@
-/// `ssh root@tso-app`, `root@host:2222`, `ssh -p 2222 -l root host` gibi girdiyi ayrıştırır.
+/// `ssh root@ornek-sunucu`, `root@host:2222`, `ssh -p 2222 -l root host` gibi girdiyi ayrıştırır.
 class SshTarget {
   const SshTarget({required this.host, this.username, this.port});
 

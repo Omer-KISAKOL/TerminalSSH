@@ -15,9 +15,9 @@ mkdir -p "$DEST_DIR"
 
 shopt -s nullglob
 copied=0
-# AppImage kopyalanmaz (git/LFS ile dağıtılır). RPM dosya adı küçük harflidir:
-# terminalssh-<sürüm>.x86_64.rpm — bu yüzden 'terminalssh*.rpm' kullanılır.
-for pattern in 'latest*.yml' 'SIST*.exe' 'TerminalSSH*.exe' 'sist*.rpm' 'terminalssh*.rpm' 'SIST*.dmg' 'TerminalSSH*.dmg' 'SIST*.zip' 'TerminalSSH*.zip' '*.blockmap'; do
+# AppImage kopyalanmaz (git/LFS ile dağıtılır). RPM dosya adı:
+# SIST-<sürüm>.x86_64.rpm (eski sürümler küçük harfli sist-/terminalssh- olabilir).
+for pattern in 'latest*.yml' 'SIST*.exe' 'TerminalSSH*.exe' 'SIST*.rpm' 'sist*.rpm' 'terminalssh*.rpm' 'SIST*.dmg' 'TerminalSSH*.dmg' 'SIST*.zip' 'TerminalSSH*.zip' '*.blockmap'; do
   for file in "$SOURCE_DIR"/$pattern; do
     cp -f "$file" "$DEST_DIR/"
     echo "Kopyalandı: $(basename "$file")"

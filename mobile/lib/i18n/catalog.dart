@@ -21,8 +21,8 @@ const Map<String, String> _enCore = {
   'SSH parolası': 'SSH password',
   'Bağlan': 'Connect',
   'İptal': 'Cancel',
-  'Geçerli bir hedef girin (ör. root@tso-app).': 'Enter a valid target (e.g. root@tso-app).',
-  'Hızlı bağlan: root@tso-app': 'Quick connect: root@tso-app',
+  'Geçerli bir hedef girin (ör. root@ornek-sunucu).': 'Enter a valid target (e.g. root@ornek-sunucu).',
+  'Hızlı bağlan: root@ornek-sunucu': 'Quick connect: root@ornek-sunucu',
   'Adres veya kullanıcı@sunucu': 'Address or user@host',
   'Boş bırakılırsa parolasız denenir': 'If left empty, passwordless login is tried',
 };

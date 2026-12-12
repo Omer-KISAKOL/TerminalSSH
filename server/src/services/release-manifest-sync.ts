@@ -86,7 +86,7 @@ export function syncReleasesManifest(options: SyncReleasesManifestOptions): Sync
   const androidVersion = readPubspecVersion()
   const androidEntry = manifest.android ?? {
     version: '0.0.0',
-    downloadUrl: `${publicBaseUrl}/releases/android/terminalssh.apk`,
+    downloadUrl: `${publicBaseUrl}/releases/android/SIST.apk`,
     releaseNotes: '',
   }
 
@@ -96,7 +96,7 @@ export function syncReleasesManifest(options: SyncReleasesManifestOptions): Sync
       version: androidVersion,
       downloadUrl: androidEntry.downloadUrl?.trim()
         ? androidEntry.downloadUrl
-        : `${publicBaseUrl}/releases/android/terminalssh.apk`,
+        : `${publicBaseUrl}/releases/android/SIST.apk`,
     }
   }
 

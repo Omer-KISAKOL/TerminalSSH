@@ -108,13 +108,13 @@ Canlı sunucuda dosyalar: `server/data/releases/electron/`
 Önerilen yöntem: **API üzerinden doğrudan APK** (`ota_update` eklentisi).
 
 1. Release APK derleyin: `cd mobile && flutter build apk --release`
-2. Sunucuya kopyalayın: `server/data/releases/android/terminalssh.apk` (veya sürümlü dosya adı)
+2. Sunucuya kopyalayın: `server/data/releases/android/SIST.apk` (veya sürümlü dosya adı)
 3. `server/data/releases.json` → `android.version` ve `android.downloadUrl` güncelleyin:
 
 ```json
 "android": {
   "version": "0.2.0",
-  "downloadUrl": "http://188.34.155.223/sist/releases/android/terminalssh.apk",
+  "downloadUrl": "http://188.34.155.223/sist/releases/android/SIST.apk",
   "releaseNotes": "…"
 }
 ```

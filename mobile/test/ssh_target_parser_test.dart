@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ssh_mobile/services/ssh_target_parser.dart';
 
 void main() {
-  test('ssh root@tso-app', () {
-    final t = parseSshTarget('ssh root@tso-app')!;
-    expect((t.username, t.host, t.port), ('root', 'tso-app', null));
+  test('ssh root@ornek-sunucu', () {
+    final t = parseSshTarget('ssh root@ornek-sunucu')!;
+    expect((t.username, t.host, t.port), ('root', 'ornek-sunucu', null));
   });
 
   test('kullanıcı@host:port', () {
@@ -23,8 +23,8 @@ void main() {
   });
 
   test('yalnızca host kullanıcıyı boş bırakır', () {
-    final t = parseSshTarget('tso-app')!;
-    expect((t.username, t.host, t.port), (null, 'tso-app', null));
+    final t = parseSshTarget('ornek-sunucu')!;
+    expect((t.username, t.host, t.port), (null, 'ornek-sunucu', null));
   });
 
   test('geçersiz girdiler null döner', () {

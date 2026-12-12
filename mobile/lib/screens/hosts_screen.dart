@@ -81,11 +81,11 @@ class _HostsScreenState extends State<HostsScreen> {
     super.dispose();
   }
 
-  /// `ssh root@tso-app` gibi girdiyle kaydetmeden, parolasız hemen bağlanır.
+  /// `ssh root@ornek-sunucu` gibi girdiyle kaydetmeden, parolasız hemen bağlanır.
   void _quickConnect(String input) {
     final target = parseSshTarget(input);
     if (target == null) {
-      _showMessage(tr('Geçerli bir hedef girin (ör. root@tso-app).'));
+      _showMessage(tr('Geçerli bir hedef girin (ör. root@ornek-sunucu).'));
       return;
     }
     final username = target.username ?? 'root';
@@ -276,7 +276,7 @@ class _HostsScreenState extends State<HostsScreen> {
                         onSubmitted: _quickConnect,
                         style: TextStyle(color: AppColors.text),
                         decoration: InputDecoration(
-                          hintText: tr('Hızlı bağlan: root@tso-app'),
+                          hintText: tr('Hızlı bağlan: root@ornek-sunucu'),
                           prefixIcon:
                               Icon(Icons.bolt, color: AppColors.greenMuted),
                           suffixIcon: IconButton(

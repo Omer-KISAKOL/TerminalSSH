@@ -52,7 +52,7 @@ export async function registerReleaseRoutes(app: FastifyInstance): Promise<void>
     }
 
     if (platform === 'android') {
-      return reply.redirect('/releases/android/terminalssh.apk')
+      return reply.redirect('/releases/android/SIST.apk')
     }
 
     if (!isDesktopElectronPlatform(platform)) {

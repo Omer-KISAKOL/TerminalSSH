@@ -27,7 +27,7 @@ describe('validateConnectionForm', () => {
     const values = {
       ...DEFAULT_CONNECTION_FORM,
       name: 'sunucu',
-      host: 'tso-app',
+      host: 'ornek-sunucu',
       username: 'root',
       password: '',
     }

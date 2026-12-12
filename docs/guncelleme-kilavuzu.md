@@ -1,0 +1,82 @@
+# SIST Elle Güncelleme Kılavuzu
+
+Bu kılavuz, SIST'in **Linux (Fedora)** masaüstü uygulamasını ve **Android** uygulamasını elle güncellemek içindir.
+
+**Kimler elle güncellemeli?**
+- Masaüstü uygulaması güncellemeden sonra **açılmayanlar** (sürüm 2.6.1).
+- Bilgisayarında **iki ayrı uygulama** görünenler (eski "TerminalSSH" + yeni "SIST").
+- Otomatik güncellemenin çalışmadığı herkes.
+
+**Güncel sürümler:** Masaüstü **2.6.2**, Android **0.2.2**
+
+---
+
+## 1. Linux (Fedora) — RPM ile güncelleme
+
+### Başlamadan önce (yalnızca sunucuları bu bilgisayarda yerel olarak kaydedenler)
+Sunucu profillerin hesabına bağlıysa bu adımı atla; giriş yapınca geri gelir. Emin değilsen yine de yedekle:
+
+1. Çalışan eski uygulamada **Ayarlar → Sunucu profilleri → Dışa aktar** de.
+2. Dosyayı güvenli bir yere kaydet.
+
+### Adımlar
+1. Terminal aç ve dosyayı indir:
+   ```bash
+   cd ~/Downloads
+   curl -LO http://188.34.155.223/sist/releases/electron/SIST-2.6.2.x86_64.rpm
+   ```
+2. Kur (aynı anda varsa eski SIST sürümünün üstüne yazar):
+   ```bash
+   sudo dnf install ./SIST-2.6.2.x86_64.rpm
+   ```
+3. **Eski "TerminalSSH" uygulaması** da kuruluysa kaldır (artık gerekmiyor):
+   ```bash
+   sudo dnf remove terminalssh
+   ```
+4. Uygulama menüsünden **SIST**'i aç ve hesabınla **bir kez giriş yap**.
+
+### Kontrol
+```bash
+rpm -q sist
+```
+Çıktı `sist-2.6.2-…` olmalı.
+
+### Güncelledikten sonra seni neler bekliyor?
+- Yeniden giriş istenir. Hesabına bağlı sunucular ve snippet'ler giriş yapınca gelir.
+- Daha önce güvendiğin sunucular için **parmak izi onayı** yeniden sorulabilir. Sunucu adresi tanıdıksa "Güven" de.
+- Yalnızca bu bilgisayarda kayıtlı (hesaba bağlı olmayan) profilleri **Ayarlar → Sunucu profilleri → İçe aktar** ile geri yükle.
+
+---
+
+## 2. Linux — AppImage ile (RPM kullanmıyorsan)
+
+```bash
+cd ~/Downloads
+curl -LO http://188.34.155.223/sist/releases/electron/SIST-2.6.2.AppImage
+chmod +x SIST-2.6.2.AppImage
+./SIST-2.6.2.AppImage
+```
+Eski AppImage dosyasını silebilirsin.
+
+---
+
+## 3. Android — APK ile güncelleme
+
+1. Telefonunun tarayıcısında şu adresi aç ve indir:
+   **http://188.34.155.223/sist/releases/android/SIST.apk**
+2. İndirme bitince dosyaya dokun.
+3. Android "bu kaynaktan uygulama yüklemeye izin ver" diye sorarsa izin ver (tarayıcı veya Dosyalar uygulaması için).
+4. **Güncelle** / **Yükle**'ye dokun.
+5. Uygulamayı aç; gerekirse hesabınla giriş yap.
+
+Uygulama zaten kuruluysa üzerine güncellenir, verilerin korunur. Kurulum "çakışma" veya "yüklenemedi" hatası verirse eski uygulamayı kaldırıp APK'yı yeniden kur; sonra giriş yapman yeterli.
+
+---
+
+## Bu sürümde neler yeni?
+- **Parolasız bağlantı:** Parolasız veya VPN içinden erişilen sunuculara `root@sunucu-adi` yazarak hızlıca bağlan (**Hızlı bağlan** alanı). Parola ve port yazman gerekmez.
+- **Mobil:** SFTP dosya yöneticisi, sunucu operasyonları (süreçler, sunucu bilgisi), özel anahtar ile giriş, terminal kısayol tuşları ve **Türkçe/İngilizce dil seçeneği**.
+
+## Sorun olursa
+- Uygulama hâlâ açılmıyorsa terminalden `/opt/SIST/sist` yazıp çıkan hata mesajını ilet.
+- İndirme adresine ulaşılamıyorsa VPN bağlantını kontrol et.

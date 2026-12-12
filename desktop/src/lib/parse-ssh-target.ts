@@ -3,7 +3,7 @@ import { MAX_PORT, MIN_PORT } from '@shared/constants/validation'
 export const DEFAULT_SSH_PORT = 22
 
 export interface ParsedSshTarget {
-  /** Boş olabilir (ör. `ssh tso-app`). */
+  /** Boş olabilir (ör. `ssh ornek-sunucu`). */
   username: string
   host: string
   /** Girdide port belirtilmediyse null (çağıran taraf varsayılan 22'yi korur). */
@@ -109,7 +109,7 @@ function parseDestination(destination: string): { username: string; hp: HostPort
  * Yapıştırılan/yazılan bir SSH hedefini ayrıştırır. Saf fonksiyondur.
  *
  * Desteklenen örnekler:
- *   `ssh root@tso-app`, `root@tso-app`, `ssh -p 2222 root@host`, `ssh root@host -p 2222`,
+ *   `ssh root@ornek-sunucu`, `root@ornek-sunucu`, `ssh -p 2222 root@host`, `ssh root@host -p 2222`,
  *   `ssh -l root host`, `root@host:2222`, `root@192.168.1.10`, `root@[::1]:2222`,
  *   `ssh://root@host:2222`
  *

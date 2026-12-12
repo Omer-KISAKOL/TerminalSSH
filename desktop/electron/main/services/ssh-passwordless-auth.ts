@@ -2,15 +2,17 @@ import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
 
-import {
-  createAgent,
-  utils,
+import ssh2, {
   type AnyAuthMethod,
   type AuthHandlerMiddleware,
   type AuthenticationType,
   type BaseAgent,
   type ParsedKey,
 } from 'ssh2'
+
+// ssh2 CommonJS'tir; ESM ana süreçte yalnızca `Client` gibi bazı adlar named import olarak
+// algılanır. `createAgent` ve `utils` için default import üzerinden erişilmelidir.
+const { createAgent, utils } = ssh2
 
 export const WINDOWS_OPENSSH_AGENT_PIPE = '\\\\.\\pipe\\openssh-ssh-agent'
 export const DEFAULT_KEY_FILE_NAMES = ['id_ed25519', 'id_ecdsa', 'id_rsa'] as const
