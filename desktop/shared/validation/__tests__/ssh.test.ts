@@ -32,6 +32,22 @@ describe('assertConnectRequest', () => {
     expect(assertConnectRequest(validConnectRequest)).toEqual(validConnectRequest)
   })
 
+  it('parolasız (boş parola) parola kimlik doğrulamasını kabul eder', () => {
+    const { password: _password, ...withoutPassword } = validConnectRequest
+
+    expect(assertConnectRequest(withoutPassword)).toMatchObject({
+      authType: 'password',
+      password: undefined,
+    })
+    expect(assertConnectRequest({ ...withoutPassword, password: '' }).password).toBeUndefined()
+  })
+
+  it('özel anahtar kimlik doğrulamasında anahtar yolunu hâlâ zorunlu tutar', () => {
+    expect(() =>
+      assertConnectRequest({ ...validConnectRequest, authType: 'privateKey', password: undefined }),
+    ).toThrow(IpcValidationError)
+  })
+
   it('port sınırlarını doğrular', () => {
     expect(() => assertConnectRequest({ ...validConnectRequest, port: MIN_PORT - 1 })).toThrow(
       IpcValidationError,

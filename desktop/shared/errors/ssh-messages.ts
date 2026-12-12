@@ -4,6 +4,8 @@ export const SSH_ERROR_MESSAGES = {
   CONNECTION_REFUSED: 'Bağlantı reddedildi.',
   TIMEOUT: 'Bağlantı zaman aşımına uğradı.',
   AUTH_FAILED: 'Kullanıcı adı veya parola hatalı.',
+  PASSWORDLESS_AUTH_FAILED:
+    'Parolasız kimlik doğrulama başarısız. Sunucu parola istiyor olabilir; parola girerek tekrar deneyin.',
   PRIVATE_KEY_ERROR: 'Özel anahtar okunamadı.',
   FINGERPRINT_MISMATCH: 'Sunucunun kimliği daha önce kaydedilenden farklı.',
   HOST_REJECTED: 'Sunucu kimliği onaylanmadı.',

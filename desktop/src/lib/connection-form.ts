@@ -78,16 +78,6 @@ export function validateConnectionForm(
     return validation.usernameRequired
   }
 
-  if (values.authType === 'password') {
-    if (!values.hasSavedPassword && values.password.length === 0) {
-      return validation.passwordRequired
-    }
-
-    if (values.savePassword && values.password.length === 0 && !values.hasSavedPassword) {
-      return validation.passwordSaveRequired
-    }
-  }
-
   if (values.authType === 'privateKey') {
     if (values.privateKeyPath.trim().length === 0) {
       return validation.privateKeyRequired

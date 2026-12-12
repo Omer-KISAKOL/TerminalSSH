@@ -310,7 +310,8 @@ export class ProfileManager {
     }
 
     if (!profile.encryptedPassword) {
-      throw new Error('Parola gerekli.')
+      // Parolasız profil: boş parola, bağlantı katmanında parolasız merdiven denenir.
+      return ''
     }
 
     return decryptSecret(profile.encryptedPassword)

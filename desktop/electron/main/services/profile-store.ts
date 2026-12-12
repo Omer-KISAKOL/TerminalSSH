@@ -100,15 +100,9 @@ export class ProfileStore {
         profile.savePassphrase = false
 
         if (request.savePassword) {
-          assertCanStoreSecrets()
-
-          if (!request.password) {
-            if (!profile.encryptedPassword) {
-              throw new SecretStoreError(
-                'Parola kaydetmek için parola girilmeli veya mevcut kayıtlı parola korunmalı.',
-              )
-            }
-          } else {
+          // Parola boşsa: mevcut kayıtlı parola korunur; yoksa parolasız profil olarak kaydedilir.
+          if (request.password) {
+            assertCanStoreSecrets()
             profile.encryptedPassword = encryptSecret(request.password)
           }
         } else {
@@ -205,7 +199,8 @@ export class ProfileStore {
     }
 
     if (!profile.encryptedPassword) {
-      throw new Error('Parola gerekli.')
+      // Parolasız profil: boş parola, bağlantı katmanında parolasız merdiven denenir.
+      return ''
     }
 
     return decryptSecret(profile.encryptedPassword)

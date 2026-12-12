@@ -75,7 +75,7 @@ class ProfileService {
       authType: authType,
       savePassword: isKey ? false : savePassword,
       savePassphrase: isKey ? savePassphrase : false,
-      password: !isKey && savePassword ? password : null,
+      password: !isKey && savePassword && (password ?? '').isNotEmpty ? password : null,
       passphrase: isKey && savePassphrase ? passphrase : null,
       privateKey: isKey ? privateKey : null,
     );

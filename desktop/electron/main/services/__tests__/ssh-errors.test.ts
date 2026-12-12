@@ -27,6 +27,18 @@ describe('mapSshError', () => {
     expect(mapSshError({ message: 'Authentication failed' })).toBe(SSH_ERROR_MESSAGES.AUTH_FAILED)
   })
 
+  it('parolasız denemede kimlik doğrulama hatası için ayrı ileti döner', () => {
+    const error = { message: 'All configured authentication methods failed' }
+
+    expect(mapSshError(error, null, { passwordless: true })).toBe(
+      SSH_ERROR_MESSAGES.PASSWORDLESS_AUTH_FAILED,
+    )
+    expect(mapSshError(error, null, { passwordless: false })).toBe(SSH_ERROR_MESSAGES.AUTH_FAILED)
+    expect(mapSshError({ code: 'ECONNREFUSED' }, null, { passwordless: true })).toBe(
+      SSH_ERROR_MESSAGES.CONNECTION_REFUSED,
+    )
+  })
+
   it('özel anahtar hatalarını eşler', () => {
     expect(mapSshError({ message: 'Cannot parse privateKey' })).toBe(
       SSH_ERROR_MESSAGES.PRIVATE_KEY_ERROR,

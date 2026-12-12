@@ -1,6 +1,6 @@
 # SIST API
 
-Base URL (canlı / release build): `http://188.34.155.223:8787` — geliştirme modu (desktop `pnpm dev`, mobil debug): `http://localhost:8787`
+Base URL (canlı / release build): `http://188.34.155.223/sist` — geliştirme modu (desktop `pnpm dev`, mobil debug): `http://localhost:8787`
 
 ## Auth
 

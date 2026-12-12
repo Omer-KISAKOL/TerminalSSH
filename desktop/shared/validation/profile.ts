@@ -88,10 +88,6 @@ export function assertSaveProfileRequest(input: unknown): SaveProfileRequest {
     throw new IpcValidationError('Özel anahtar dosyası seçilmeli.')
   }
 
-  if (authType === 'password' && request.savePassword && !request.password && !request.id) {
-    throw new IpcValidationError('Parola kaydetmek için parola girilmeli.')
-  }
-
   if (authType === 'privateKey' && request.savePassphrase && !request.passphrase && !request.id) {
     throw new IpcValidationError('Passphrase kaydetmek için passphrase girilmeli.')
   }

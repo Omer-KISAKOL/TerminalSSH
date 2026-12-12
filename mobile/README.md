@@ -6,7 +6,7 @@ Flutter + dartssh2 tabanlı Android istemcisi (iOS sonraki faz).
 
 1. **Flutter SDK** (stable)
 2. **Android Studio** veya en azından Android SDK + platform-tools
-3. Erişilebilir **canlı API** (`http://188.34.155.223:8787`)
+3. Erişilebilir **canlı API** (`http://188.34.155.223/sist`)
 
 ### Fedora'da Flutter kurulumu
 
@@ -76,7 +76,7 @@ SSH bağlantısı Linux hedefinde çalışır; asıl dağıtım hedefi yine Andr
 
 ### API adresi
 
-`lib/services/api_config.dart`: **debug/profile** → yerel backend (`localhost`; Android emülatörde `10.0.2.2:8787`); **release build** → `http://188.34.155.223:8787`.
+`lib/services/api_config.dart`: **debug/profile** → yerel backend (`localhost`; Android emülatörde `10.0.2.2:8787`); **release build** → `http://188.34.155.223/sist`.
 
 Fiziksel cihazda yerel API: `flutter run --dart-define=API_BASE_URL=http://<bilgisayar-ip>:8787`
 

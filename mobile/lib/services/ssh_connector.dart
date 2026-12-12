@@ -62,8 +62,11 @@ class KnownHostsStore {
 typedef HostVerifyPrompt = Future<bool> Function(HostVerifyRequest request);
 
 class SshConnectException implements Exception {
-  SshConnectException(this.message);
+  SshConnectException(this.message, {this.passwordMayHelp = false});
   final String message;
+
+  /// Parolasız deneme reddedildi; parola girilirse bağlantı mümkün olabilir.
+  final bool passwordMayHelp;
 
   @override
   String toString() => message;
@@ -94,9 +97,11 @@ class SshConnector {
               : tr('Özel anahtar okunamadı.'),
         );
       }
-    } else if ((profile.password ?? '').isEmpty) {
-      throw SshConnectException(tr('Parola gerekli.'));
     }
+
+    // Parola boşsa parolasız bağlanılır (VPN / güvenilir ağ): istemci önce SSH `none`
+    // yöntemini dener; reddedilirse kullanıcıdan parola istenir.
+    final passwordless = !isKey && (profile.password ?? '').isEmpty;
 
     final socket = await SSHSocket.connect(
       profile.host,
@@ -110,7 +115,7 @@ class SshConnector {
       socket,
       username: profile.username,
       identities: identities,
-      onPasswordRequest: isKey ? null : () => profile.password ?? '',
+      onPasswordRequest: isKey || passwordless ? null : () => profile.password ?? '',
       onVerifyHostKey: (type, fingerprintBytes) async {
         final fingerprint = utf8.decode(fingerprintBytes);
         final known = await KnownHostsStore.instance.get(profile.host, profile.port);
@@ -154,6 +159,12 @@ class SshConnector {
     } catch (error) {
       client.close();
       if (rejectReason != null) throw SshConnectException(rejectReason!);
+      if (error is SSHAuthFailError && passwordless) {
+        throw SshConnectException(
+          tr('Parolasız kimlik doğrulama başarısız. Sunucu parola istiyor olabilir; parola girerek tekrar deneyin.'),
+          passwordMayHelp: true,
+        );
+      }
       if (error is SSHAuthFailError) {
         throw SshConnectException(tr('Kimlik doğrulama başarısız. Kullanıcı adı veya parolayı kontrol edin.'));
       }

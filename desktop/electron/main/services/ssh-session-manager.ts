@@ -118,6 +118,7 @@ export class SshSessionManager {
 
       const sessionReason = () =>
         hostVerificationService.consumeSessionReason(sessionId)
+      const passwordless = request.authType === 'password' && !request.password
 
       client.on('ready', () => {
         logger.debug('SSH istemcisi hazır', { sessionId })
@@ -158,13 +159,20 @@ export class SshSessionManager {
       })
 
       client.on('error', (error) => {
+        // SSH ajanı hataları (ajan yok / imzalama hatası) kimlik doğrulama merdiveninde
+        // ölümcül değildir; ssh2 bir sonraki yönteme geçer.
+        if ((error as { level?: string }).level === 'agent') {
+          logger.warn('SSH ajanı hatası (atlandı)', { sessionId })
+          return
+        }
+
         this.clearTimeout(session)
 
         if (session.status === 'disconnecting' || session.status === 'disconnected') {
           return
         }
 
-        const message = mapSshError(error, sessionReason())
+        const message = mapSshError(error, sessionReason(), { passwordless })
         logger.error('SSH istemci hatası', {
           sessionId,
           code: 'code' in error ? String(error.code) : undefined,

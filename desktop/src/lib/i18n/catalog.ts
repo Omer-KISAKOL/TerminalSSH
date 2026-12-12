@@ -48,6 +48,13 @@ export const messagesTr = {
     emptyTitle: 'Henüz kayıtlı sunucu yok',
     emptyDescription: 'Yeni bir bağlantı oluşturduğunuzda sunucu burada listelenir.',
   },
+  quickConnect: {
+    label: 'Hızlı bağlan',
+    placeholder: 'root@sunucu veya ssh root@sunucu',
+    hint: 'Kaydetmeden, parolasız bağlanır (SSH agent / anahtar). Enter ile bağlan.',
+    invalid: 'Geçerli bir hedef girin: kullanıcı@sunucu (isteğe bağlı :port veya -p port).',
+    submit: 'Bağlan',
+  },
   profile: {
     lastBadge: 'Son',
     lastConnected: 'Son bağlantı',
@@ -72,6 +79,9 @@ export const messagesTr = {
     username: 'Kullanıcı adı',
     authLegend: 'Kimlik doğrulama',
     password: 'Parola',
+    passwordOptional: 'Parola (isteğe bağlı)',
+    passwordEmptyHint: 'Boş bırakılırsa parolasız (SSH agent / anahtar) denenir.',
+    hostPasteHint: 'İpucu: "ssh root@sunucu" veya "root@sunucu:2222" yapıştırabilirsiniz.',
     privateKey: 'Özel anahtar',
     privateKeyFile: 'Özel anahtar dosyası',
     privateKeyPlaceholder: 'Dosya seçilmedi',
@@ -425,6 +435,8 @@ export const messagesTr = {
     migrationFailed: 'Yerel profiller buluta aktarılamadı.',
     errorLine: '[Hata: {message}]',
     disconnectedLine: '[Bağlantı kesildi]',
+    passwordlessFailed:
+      'Parolasız kimlik doğrulama başarısız. Sunucu parola istiyor olabilir; parola girerek tekrar deneyin.',
   },
 } as const
 
@@ -476,6 +488,13 @@ export const messagesEn = {
     emptyTitle: 'No saved servers yet',
     emptyDescription: 'When you create a connection, it will appear here.',
   },
+  quickConnect: {
+    label: 'Quick connect',
+    placeholder: 'root@host or ssh root@host',
+    hint: 'Connects without saving and without a password (SSH agent / key). Press Enter.',
+    invalid: 'Enter a valid target: user@host (optional :port or -p port).',
+    submit: 'Connect',
+  },
   profile: {
     lastBadge: 'Last',
     lastConnected: 'Last connected',
@@ -500,6 +519,9 @@ export const messagesEn = {
     username: 'Username',
     authLegend: 'Authentication',
     password: 'Password',
+    passwordOptional: 'Password (optional)',
+    passwordEmptyHint: 'If left empty, passwordless auth (SSH agent / key) is tried.',
+    hostPasteHint: 'Tip: you can paste "ssh root@host" or "root@host:2222".',
     privateKey: 'Private key',
     privateKeyFile: 'Private key file',
     privateKeyPlaceholder: 'No file selected',
@@ -851,6 +873,8 @@ export const messagesEn = {
     migrationFailed: 'Could not migrate local profiles to the cloud.',
     errorLine: '[Error: {message}]',
     disconnectedLine: '[Connection closed]',
+    passwordlessFailed:
+      'Passwordless authentication failed. The server may require a password; enter one and try again.',
   },
 } as const
 

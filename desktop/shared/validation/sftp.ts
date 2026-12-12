@@ -70,10 +70,6 @@ export function assertSftpConnectRequest(input: unknown): SftpConnectRequest {
   const privateKeyPath = assertOptionalString(value.privateKeyPath)
   const passphrase = assertOptionalString(value.passphrase)
 
-  if (authType === 'password' && !profileId && !password) {
-    throw new IpcValidationError('Parola boş olamaz.')
-  }
-
   if (authType === 'privateKey' && !profileId && !privateKeyPath) {
     throw new IpcValidationError('Özel anahtar dosyası seçilmeli.')
   }

@@ -23,6 +23,32 @@ describe('validateConnectionForm', () => {
     ).toBeNull()
   })
 
+  it('parolasız bağlantıyı kabul eder (parola boş, parolayı kaydet açık)', () => {
+    const values = {
+      ...DEFAULT_CONNECTION_FORM,
+      name: 'sunucu',
+      host: 'tso-app',
+      username: 'root',
+      password: '',
+    }
+
+    expect(values.savePassword).toBe(true)
+    expect(validateConnectionForm(values)).toBeNull()
+    expect(validateConnectionForm({ ...values, savePassword: false })).toBeNull()
+  })
+
+  it('özel anahtar yolunu hâlâ zorunlu tutar', () => {
+    expect(
+      validateConnectionForm({
+        ...DEFAULT_CONNECTION_FORM,
+        name: 'sunucu',
+        host: 'example.com',
+        username: 'user',
+        authType: 'privateKey',
+      }),
+    ).toBe('Özel anahtar dosyası seçilmeli.')
+  })
+
   it('port sınırlarını doğrular', () => {
     expect(
       validateConnectionForm({

@@ -33,6 +33,26 @@ class ServerProfile {
   final String? privateKey;
   final String? lastConnectedAt;
 
+  ServerProfile withPassword(String value) {
+    return ServerProfile(
+      id: id,
+      name: name,
+      host: host,
+      port: port,
+      username: username,
+      authType: authType,
+      savePassword: savePassword,
+      savePassphrase: savePassphrase,
+      hasSavedPassword: hasSavedPassword,
+      hasSavedPassphrase: hasSavedPassphrase,
+      hasSavedPrivateKey: hasSavedPrivateKey,
+      password: value,
+      passphrase: passphrase,
+      privateKey: privateKey,
+      lastConnectedAt: lastConnectedAt,
+    );
+  }
+
   factory ServerProfile.fromJson(Map<String, dynamic> json) {
     return ServerProfile(
       id: json['id'] as String,

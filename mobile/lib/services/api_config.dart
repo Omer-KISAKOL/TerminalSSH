@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-const String _productionApiBaseUrl = 'http://188.34.155.223:8787';
+const String _productionApiBaseUrl = 'http://188.34.155.223/sist';
 
 String _defaultDevelopmentApiBaseUrl() {
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {

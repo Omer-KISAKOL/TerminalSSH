@@ -4,6 +4,7 @@ import type { AuthUser } from '@shared/contracts/auth'
 import type { PublicServerProfile } from '@shared/contracts/profile'
 
 import { AccountMenu } from '@/components/auth/AccountMenu'
+import { QuickConnectInput, type QuickConnectTarget } from '@/components/connection/QuickConnectInput'
 import { ProfileList } from '@/components/profiles/ProfileList'
 import { Button } from '@/components/ui/Button'
 import { useLocale } from '@/hooks/useLocale'
@@ -26,6 +27,7 @@ type SidebarProps = {
   isOpen: boolean
   onClose?: () => void
   onNewConnection: () => void
+  onQuickConnect: (target: QuickConnectTarget) => void
   onConnectProfile: (profile: PublicServerProfile) => void
   onSftpConnectProfile: (profile: PublicServerProfile) => void
   onEditProfile: (profile: PublicServerProfile) => void
@@ -50,6 +52,7 @@ export function Sidebar({
   isOpen,
   onClose,
   onNewConnection,
+  onQuickConnect,
   onConnectProfile,
   onSftpConnectProfile,
   onEditProfile,
@@ -148,6 +151,10 @@ export function Sidebar({
               {t('sidebar.newConnection')}
             </Button>
           )}
+        </div>
+
+        <div className={`px-4 pb-3 ${collapsed ? 'md:hidden' : ''}`}>
+          <QuickConnectInput compact disabled={connectDisabled} onQuickConnect={onQuickConnect} />
         </div>
 
         <section className="flex min-h-0 flex-1 flex-col overflow-hidden px-2 pb-2 pt-1 md:px-4">

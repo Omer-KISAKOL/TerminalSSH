@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../i18n/i18n.dart';
 import '../models/server_profile.dart';
+import '../services/ssh_target_parser.dart';
 import '../theme/app_theme.dart';
 import 'password_field.dart';
 
@@ -44,7 +45,8 @@ class ConnectServerSheet extends StatefulWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
+        padding: EdgeInsets.only(
+            bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
         child: ConnectServerSheet(profile: profile, mode: mode),
       ),
     );
@@ -78,8 +80,10 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
     _portController = TextEditingController(text: '${profile?.port ?? 22}');
     _usernameController = TextEditingController(text: profile?.username ?? '');
     _passwordController = TextEditingController(text: profile?.password ?? '');
-    _privateKeyController = TextEditingController(text: profile?.privateKey ?? '');
-    _passphraseController = TextEditingController(text: profile?.passphrase ?? '');
+    _privateKeyController =
+        TextEditingController(text: profile?.privateKey ?? '');
+    _passphraseController =
+        TextEditingController(text: profile?.passphrase ?? '');
     _savePassword = profile?.savePassword ?? true;
     _savePassphrase = profile?.savePassphrase ?? false;
     _authType = profile?.authType ?? 'password';
@@ -92,13 +96,15 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
       final picked = await FilePicker.platform.pickFiles(withData: true);
       final file = picked?.files.single;
       if (file == null) return;
-      final bytes = file.bytes ?? (file.path != null ? await File(file.path!).readAsBytes() : null);
+      final bytes = file.bytes ??
+          (file.path != null ? await File(file.path!).readAsBytes() : null);
       if (bytes == null) {
         setState(() => _error = tr('Anahtar dosyası okunamadı.'));
         return;
       }
       setState(() {
-        _privateKeyController.text = utf8.decode(bytes, allowMalformed: true).trim();
+        _privateKeyController.text =
+            utf8.decode(bytes, allowMalformed: true).trim();
         _error = null;
       });
     } catch (_) {
@@ -140,7 +146,21 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
     }
   }
 
+  /// Adres alanına `ssh root@sunucu -p 2222` yapıştırılırsa kullanıcı/adres/port'u ayırır.
+  void _applyTarget() {
+    final text = _hostController.text.trim();
+    if (!text.contains('@') && !text.startsWith('ssh ') && !text.contains(':')) {
+      return;
+    }
+    final target = parseSshTarget(text);
+    if (target == null) return;
+    _hostController.text = target.host;
+    if (target.username != null) _usernameController.text = target.username!;
+    if (target.port != null) _portController.text = '${target.port}';
+  }
+
   void _submit() {
+    _applyTarget();
     final host = _hostController.text.trim();
     final username = _usernameController.text.trim();
     final port = int.tryParse(_portController.text.trim());
@@ -160,7 +180,9 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
       return;
     }
 
-    if (_isKey && _privateKeyController.text.trim().isEmpty && widget.profile?.hasSavedPrivateKey != true) {
+    if (_isKey &&
+        _privateKeyController.text.trim().isEmpty &&
+        widget.profile?.hasSavedPrivateKey != true) {
       setState(() => _error = tr('Özel anahtar gerekli.'));
       return;
     }
@@ -199,12 +221,18 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
               decoration: InputDecoration(labelText: tr('Sunucu adı')),
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: _hostController,
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              decoration: InputDecoration(labelText: tr('Adres')),
-            ),
+            Focus(
+                onFocusChange: (focused) {
+                  if (!focused) _applyTarget();
+                },
+                child: TextField(
+                  controller: _hostController,
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  onSubmitted: (_) => _applyTarget(),
+                  decoration: InputDecoration(
+                      labelText: tr('Adres veya kullanıcı@sunucu')),
+                )),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -231,45 +259,54 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
           if (!_connectOnly)
             SegmentedButton<String>(
               segments: [
-                ButtonSegment(value: 'password', label: Text(tr('Parola')), icon: const Icon(Icons.password)),
-                ButtonSegment(value: 'privateKey', label: Text(tr('Özel anahtar')), icon: const Icon(Icons.key)),
+                ButtonSegment(
+                    value: 'password',
+                    label: Text(tr('Parola')),
+                    icon: const Icon(Icons.password)),
+                ButtonSegment(
+                    value: 'privateKey',
+                    label: Text(tr('Özel anahtar')),
+                    icon: const Icon(Icons.key)),
               ],
               selected: {_authType},
-              onSelectionChanged: (value) => setState(() => _authType = value.first),
+              onSelectionChanged: (value) =>
+                  setState(() => _authType = value.first),
             ),
           if (!_connectOnly) const SizedBox(height: 12),
           if (_isKey) ...[
             if (!_connectOnly || _privateKeyController.text.trim().isEmpty) ...[
-            TextField(
-              controller: _privateKeyController,
-              minLines: 3,
-              maxLines: 6,
-              autocorrect: false,
-              enableSuggestions: false,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-              decoration: InputDecoration(
-                labelText: tr('Özel anahtar (PEM / OpenSSH)'),
-                hintText: widget.mode == ServerSheetMode.edit && widget.profile?.hasSavedPrivateKey == true
-                    ? tr('Boş bırakılırsa mevcut anahtar korunur')
-                    : '-----BEGIN OPENSSH PRIVATE KEY-----',
-                alignLabelWithHint: true,
+              TextField(
+                controller: _privateKeyController,
+                minLines: 3,
+                maxLines: 6,
+                autocorrect: false,
+                enableSuggestions: false,
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                decoration: InputDecoration(
+                  labelText: tr('Özel anahtar (PEM / OpenSSH)'),
+                  hintText: widget.mode == ServerSheetMode.edit &&
+                          widget.profile?.hasSavedPrivateKey == true
+                      ? tr('Boş bırakılırsa mevcut anahtar korunur')
+                      : '-----BEGIN OPENSSH PRIVATE KEY-----',
+                  alignLabelWithHint: true,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: _pickKeyFile,
-                icon: const Icon(Icons.folder_open),
-                label: Text(tr('Dosyadan seç')),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: _pickKeyFile,
+                  icon: const Icon(Icons.folder_open),
+                  label: Text(tr('Dosyadan seç')),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
             ],
             PasswordField(
               controller: _passphraseController,
               labelText: tr('Anahtar parolası (varsa)'),
-              hintText: widget.mode == ServerSheetMode.edit && widget.profile?.hasSavedPassphrase == true
+              hintText: widget.mode == ServerSheetMode.edit &&
+                      widget.profile?.hasSavedPassphrase == true
                   ? tr('Boş bırakılırsa mevcut parola korunur')
                   : null,
             ),
@@ -285,9 +322,10 @@ class _ConnectServerSheetState extends State<ConnectServerSheet> {
             PasswordField(
               controller: _passwordController,
               labelText: tr('SSH parolası'),
-              hintText: widget.mode == ServerSheetMode.edit && widget.profile?.hasSavedPassword == true
+              hintText: widget.mode == ServerSheetMode.edit &&
+                      widget.profile?.hasSavedPassword == true
                   ? tr('Boş bırakılırsa mevcut parola korunur')
-                  : null,
+                  : tr('Boş bırakılırsa parolasız denenir'),
             ),
             if (!_connectOnly)
               SwitchListTile(

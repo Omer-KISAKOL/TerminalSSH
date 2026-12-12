@@ -54,7 +54,7 @@ mac:
 
 publish:
   provider: generic
-  url: http://188.34.155.223:8787/releases/electron/
+  url: http://188.34.155.223/sist/releases/electron/
 
 afterPack: scripts/after-pack.cjs
 npmRebuild: false

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 import { useLocale } from '@/hooks/useLocale'
 import { DEFAULT_CONNECTION_FORM, validateConnectionForm } from '@/lib/connection-form'
+import { parseSshTargetWithUser, type ParsedSshTarget } from '@/lib/parse-ssh-target'
 import { toUserErrorMessage } from '@/lib/user-error'
 
 type ConnectionFormProps = {
@@ -37,6 +38,38 @@ export function ConnectionForm({
     setValues((current) => ({ ...current, [key]: value }))
     setValidationError(null)
     setSubmitError(null)
+  }
+
+  const applyParsedTarget = (target: ParsedSshTarget) => {
+    setValues((current) => ({
+      ...current,
+      host: target.host,
+      username: target.username || current.username,
+      port: target.port === null ? current.port : String(target.port),
+    }))
+    setValidationError(null)
+    setSubmitError(null)
+  }
+
+  const handleHostPaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
+    const target = parseSshTargetWithUser(event.clipboardData.getData('text'))
+
+    if (target) {
+      event.preventDefault()
+      applyParsedTarget(target)
+    }
+  }
+
+  const handleHostBlur = () => {
+    if (!/@|^\s*ssh\s/i.test(values.host)) {
+      return
+    }
+
+    const target = parseSshTargetWithUser(values.host)
+
+    if (target) {
+      applyParsedTarget(target)
+    }
   }
 
   const handleSelectPrivateKey = async () => {
@@ -107,9 +140,14 @@ export function ConnectionForm({
             disabled={isDisabled}
             value={values.host}
             onChange={(event) => updateField('host', event.target.value)}
+            onPaste={handleHostPaste}
+            onBlur={handleHostBlur}
             placeholder={t('connection.hostPlaceholder')}
             className="field-input"
           />
+          {mode === 'create' ? (
+            <p className="mt-1 text-xs text-text-muted">{t('connection.hostPasteHint')}</p>
+          ) : null}
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -179,7 +217,7 @@ export function ConnectionForm({
         {values.authType === 'password' ? (
           <div>
             <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-text">
-              {t('connection.password')}
+              {t('connection.passwordOptional')}
             </label>
             <PasswordInput
               id="password"
@@ -193,11 +231,11 @@ export function ConnectionForm({
                   : undefined
               }
             />
-            {mode !== 'edit' && values.hasSavedPassword ? (
-              <p className="mt-1 text-xs text-text-muted">
-                {t('connection.savedPasswordHelp')}
-              </p>
-            ) : null}
+            <p className="mt-1 text-xs text-text-muted">
+              {mode !== 'edit' && values.hasSavedPassword
+                ? t('connection.savedPasswordHelp')
+                : t('connection.passwordEmptyHint')}
+            </p>
             {showProfileFields ? (
               <label className="mt-3 flex items-center gap-2 text-sm text-text">
                 <input

@@ -8,6 +8,7 @@ import { formatHostFingerprint } from './fingerprint'
 import { hostVerificationService } from './host-verification-service'
 import { knownHostsStore } from './known-hosts-store'
 import { logger } from './logger'
+import { createPasswordlessAuthHandler } from './ssh-passwordless-auth'
 
 export const CONNECTION_TIMEOUT_MS = 15_000
 
@@ -28,7 +29,11 @@ export async function buildSshConnectConfig(
 
   if (request.authType === 'password') {
     if (!request.password) {
-      throw new Error('Parola gerekli.')
+      // Parolasız bağlantı: none -> SSH ajanı -> şifresiz varsayılan anahtarlar.
+      return {
+        ...baseConfig,
+        authHandler: createPasswordlessAuthHandler(request.username),
+      }
     }
 
     return {

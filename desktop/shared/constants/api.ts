@@ -1,4 +1,4 @@
-export const PRODUCTION_API_BASE_URL = 'http://188.34.155.223:8787'
+export const PRODUCTION_API_BASE_URL = 'http://188.34.155.223/sist'
 export const DEVELOPMENT_API_BASE_URL = 'http://localhost:8787'
 
 /** Paketlenmiş uygulamada canlı API; geliştirme modunda yerel backend. */

@@ -21,7 +21,7 @@ git lfs pull
 
 # Kurulum dosyalarından releases.json sürümlerini ve platform indirme URL'lerini günceller
 # (Windows latest.yml, macOS latest-mac.yml, Fedora/Linux latest-linux.yml, Android pubspec)
-export PUBLIC_RELEASE_BASE_URL=http://188.34.155.223:8787
+export PUBLIC_RELEASE_BASE_URL=http://188.34.155.223/sist
 pnpm releases:sync
 
 pnpm install                                  # bağımlılık değiştiyse
@@ -36,7 +36,7 @@ sudo systemctl restart terminalssh-api
 Tek komut (sunucuda repo kökünden, migrate isteğe bağlı `RUN_DB_MIGRATE=1`):
 
 ```bash
-bash scripts/server-deploy.sh http://188.34.155.223:8787
+bash scripts/server-deploy.sh http://188.34.155.223/sist
 sudo systemctl restart terminalssh-api
 ```
 
@@ -114,7 +114,7 @@ Canlı sunucuda dosyalar: `server/data/releases/electron/`
 ```json
 "android": {
   "version": "0.2.0",
-  "downloadUrl": "http://188.34.155.223:8787/releases/android/terminalssh.apk",
+  "downloadUrl": "http://188.34.155.223/sist/releases/android/terminalssh.apk",
   "releaseNotes": "…"
 }
 ```

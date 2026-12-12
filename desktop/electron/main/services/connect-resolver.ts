@@ -24,7 +24,7 @@ export async function resolveConnectRequest(request: ConnectRequest): Promise<Co
   }
 
   if (profile.authType === 'password') {
-    resolved.password = profileManager.resolvePassword(profile, request.password)
+    resolved.password = profileManager.resolvePassword(profile, request.password) || undefined
     resolved.privateKeyPath = undefined
     resolved.passphrase = undefined
     return resolved

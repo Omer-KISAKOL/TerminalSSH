@@ -1,5 +1,6 @@
 import type { PublicServerProfile } from '@shared/contracts/profile'
 
+import { QuickConnectInput, type QuickConnectTarget } from '@/components/connection/QuickConnectInput'
 import { ProfileList } from '@/components/profiles/ProfileList'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -15,6 +16,7 @@ type ServerHomeProps = {
   profilesLoading: boolean
   profilesError: string | null
   onNewConnection: () => void
+  onQuickConnect: (target: QuickConnectTarget) => void
   onConnect: (profile: PublicServerProfile) => void
   onSftpConnect: (profile: PublicServerProfile) => void
   onEdit: (profile: PublicServerProfile) => void
@@ -31,6 +33,7 @@ export function ServerHome({
   profilesLoading,
   profilesError,
   onNewConnection,
+  onQuickConnect,
   onConnect,
   onSftpConnect,
   onEdit,
@@ -53,6 +56,9 @@ export function ServerHome({
 
       <section className="scroll-thin flex min-h-0 flex-1 flex-col overflow-y-auto p-4 md:p-8">
         <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col">
+          <div className="mb-6 w-full max-w-xl">
+            <QuickConnectInput disabled={connectDisabled} onQuickConnect={onQuickConnect} />
+          </div>
           {showEmpty ? (
             <EmptyState
               title={t('serverHome.emptyTitle')}

@@ -18,7 +18,7 @@ describe('checkRelease', () => {
   it('uses electron feed version and platform-specific download URL', () => {
     const result = checkRelease('desktop-windows', '1.0.0', {
       manifestPath,
-      publicReleaseBaseUrl: 'http://188.34.155.223:8787',
+      publicReleaseBaseUrl: 'http://188.34.155.223/sist',
     })
 
     expect(result.updateAvailable).toBe(true)

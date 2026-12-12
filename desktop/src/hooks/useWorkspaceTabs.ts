@@ -4,7 +4,7 @@ import type { ConnectionFormValues, ConnectionStatus } from '@shared/contracts/s
 import type { WorkspaceTab } from '@shared/contracts/workspace'
 
 import { useLocale } from '@/hooks/useLocale'
-import { toUserErrorMessage } from '@/lib/user-error'
+import { localizeKnownSshError, toUserErrorMessage } from '@/lib/user-error'
 import {
   createSftpTab,
   createTerminalTab,
@@ -105,7 +105,7 @@ export function useWorkspaceTabs({
 
       if (event.status === 'error') {
         const fallback = messagesRef.current.errors.connectionFailed
-        const message = event.message ?? fallback
+        const message = localizeKnownSshError(event.message ?? fallback, messagesRef.current)
         onTerminalMessageRef.current(
           tab.id,
           tRef.current('errors.errorLine', { message }),
@@ -153,7 +153,9 @@ export function useWorkspaceTabs({
       updateTab(tab.id, {
         status: event.status,
         sessionId: event.sessionId,
-        errorMessage: event.message ?? null,
+        errorMessage: event.message
+          ? localizeKnownSshError(event.message, messagesRef.current)
+          : null,
         connected: event.status === 'connected',
         remotePath: event.status === 'connected' ? tab.remotePath : tab.remotePath,
       })
@@ -259,7 +261,10 @@ export function useWorkspaceTabs({
           errorMessage: null,
         })
       } catch (error) {
-        const message = toUserErrorMessage(error, messagesRef.current.errors.connectionFailed)
+        const message = localizeKnownSshError(
+          toUserErrorMessage(error, messagesRef.current.errors.connectionFailed),
+          messagesRef.current,
+        )
         updateTab(tabId, {
           status: 'error',
           errorMessage: message,
@@ -292,7 +297,7 @@ export function useWorkspaceTabs({
           remotePath: '/',
         } as Partial<WorkspaceTab>)
       } catch (error) {
-        const message = toUserErrorMessage(error)
+        const message = localizeKnownSshError(toUserErrorMessage(error), messagesRef.current)
         updateTab(tabId, {
           status: 'error',
           errorMessage: message,

@@ -7,7 +7,7 @@ import { syncReleasesManifest } from '../services/release-manifest-sync.js'
 const serverRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 loadEnv({ path: path.join(serverRoot, '.env') })
 
-const defaultBase = 'http://188.34.155.223:8787'
+const defaultBase = 'http://188.34.155.223/sist'
 const publicBase = process.argv[2]?.trim() || process.env.PUBLIC_RELEASE_BASE_URL?.trim() || defaultBase
 
 const { manifestPath, changed, manifest } = syncReleasesManifest({ publicReleaseBaseUrl: publicBase })

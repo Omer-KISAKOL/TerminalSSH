@@ -16,6 +16,7 @@ import { IPC_CHANNELS } from '@shared/ipc-channels'
 import { mapSshError } from './ssh-errors'
 import { buildSshConnectConfig, CONNECTION_TIMEOUT_MS } from './ssh-connection-builder'
 import { hostVerificationService } from './host-verification-service'
+import { logger } from './logger'
 
 type ConnectionStatus = SftpStatusEvent['status']
 
@@ -101,6 +102,7 @@ export class SftpSessionManager {
 
       const sessionReason = () =>
         hostVerificationService.consumeSessionReason(sessionId)
+      const passwordless = request.authType === 'password' && !request.password
 
       client.on('ready', () => {
         client.sftp((sftpError, sftp) => {
@@ -122,13 +124,20 @@ export class SftpSessionManager {
       })
 
       client.on('error', (error) => {
+        // SSH ajanı hataları (ajan yok / imzalama hatası) kimlik doğrulama merdiveninde
+        // ölümcül değildir; ssh2 bir sonraki yönteme geçer.
+        if ((error as { level?: string }).level === 'agent') {
+          logger.warn('SSH ajanı hatası (atlandı)', { sessionId })
+          return
+        }
+
         this.clearTimeout(session)
 
         if (session.status === 'disconnecting' || session.status === 'disconnected') {
           return
         }
 
-        const message = mapSshError(error, sessionReason())
+        const message = mapSshError(error, sessionReason(), { passwordless })
         this.finalizeSession(session, 'error', message)
         settle(() => reject(new Error(message)))
       })

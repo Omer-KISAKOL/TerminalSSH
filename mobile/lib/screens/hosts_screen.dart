@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../models/server_profile.dart';
 import '../i18n/i18n.dart';
 import '../services/profiles_controller.dart';
+import '../services/ssh_target_parser.dart';
 import '../services/workspace_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/connect_server_sheet.dart';
@@ -48,10 +49,12 @@ class _HostsScreenState extends State<HostsScreen> {
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  String _clean(Object error) => error.toString().replaceFirst('Exception: ', '');
+  String _clean(Object error) =>
+      error.toString().replaceFirst('Exception: ', '');
 
   void _openSession(ServerProfile profile) {
     widget.workspace.open(profile);
@@ -63,9 +66,45 @@ class _HostsScreenState extends State<HostsScreen> {
     if (profile.authType == 'privateKey') {
       final key = profile.privateKey ?? '';
       if (key.trim().isEmpty) return true;
-      return SSHKeyPair.isEncryptedPem(key) && (profile.passphrase ?? '').isEmpty;
+      return SSHKeyPair.isEncryptedPem(key) &&
+          (profile.passphrase ?? '').isEmpty;
     }
-    return (profile.password ?? '').isEmpty;
+    // Parola kaydı açık ve boşsa parolasız bağlanılır; kaydetmeme seçildiyse parola sorulur.
+    return !profile.savePassword && (profile.password ?? '').isEmpty;
+  }
+
+  final _quickController = TextEditingController();
+
+  @override
+  void dispose() {
+    _quickController.dispose();
+    super.dispose();
+  }
+
+  /// `ssh root@tso-app` gibi girdiyle kaydetmeden, parolasız hemen bağlanır.
+  void _quickConnect(String input) {
+    final target = parseSshTarget(input);
+    if (target == null) {
+      _showMessage(tr('Geçerli bir hedef girin (ör. root@tso-app).'));
+      return;
+    }
+    final username = target.username ?? 'root';
+    final port = target.port ?? 22;
+    _quickController.clear();
+    FocusScope.of(context).unfocus();
+    _openSession(ServerProfile(
+      id: 'quick-${DateTime.now().microsecondsSinceEpoch}',
+      name: '$username@${target.host}',
+      host: target.host,
+      port: port,
+      username: username,
+      authType: 'password',
+      savePassword: true,
+      savePassphrase: false,
+      hasSavedPassword: false,
+      hasSavedPassphrase: false,
+      hasSavedPrivateKey: false,
+    ));
   }
 
   Future<void> _connect(ServerProfile profile) async {
@@ -141,11 +180,17 @@ class _HostsScreenState extends State<HostsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(tr('Sunucuyu sil')),
-        content: Text(tr('"{name}" sunucusunu silmek istiyor musunuz? Bu işlem geri alınamaz.', {'name': profile.name})),
+        content: Text(tr(
+            '"{name}" sunucusunu silmek istiyor musunuz? Bu işlem geri alınamaz.',
+            {'name': profile.name})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('İptal'))),
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(tr('İptal'))),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.danger, foregroundColor: Colors.white),
+            style: FilledButton.styleFrom(
+                backgroundColor: AppColors.danger,
+                foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(context, true),
             child: Text(tr('Sil')),
           ),
@@ -202,15 +247,18 @@ class _HostsScreenState extends State<HostsScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
                       child: Row(
                         children: [
-                          Icon(Icons.dns_outlined, color: AppColors.greenSoft, size: 22),
+                          Icon(Icons.dns_outlined,
+                              color: AppColors.greenSoft, size: 22),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: Text(tr('Sunucular'), style: Theme.of(context).textTheme.titleLarge),
+                            child: Text(tr('Sunucular'),
+                                style: Theme.of(context).textTheme.titleLarge),
                           ),
                           IconButton(
                             tooltip: tr('Ada göre sırala'),
                             onPressed: controller.sortByName,
-                            icon: Icon(Icons.sort_by_alpha, color: AppColors.greenSoft),
+                            icon: Icon(Icons.sort_by_alpha,
+                                color: AppColors.greenSoft),
                           ),
                         ],
                       ),
@@ -218,13 +266,47 @@ class _HostsScreenState extends State<HostsScreen> {
                   ),
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                      child: TextField(
+                        controller: _quickController,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        keyboardType: TextInputType.url,
+                        textInputAction: TextInputAction.go,
+                        onSubmitted: _quickConnect,
+                        style: TextStyle(color: AppColors.text),
+                        decoration: InputDecoration(
+                          hintText: tr('Hızlı bağlan: root@tso-app'),
+                          prefixIcon:
+                              Icon(Icons.bolt, color: AppColors.greenMuted),
+                          suffixIcon: IconButton(
+                            tooltip: tr('Bağlan'),
+                            icon: Icon(Icons.arrow_forward,
+                                color: AppColors.greenSoft),
+                            onPressed: () =>
+                                _quickConnect(_quickController.text),
+                          ),
+                          filled: true,
+                          fillColor: AppColors.card,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
                       child: TextField(
                         onChanged: (value) => setState(() => _query = value),
                         style: TextStyle(color: AppColors.text),
                         decoration: InputDecoration(
                           hintText: tr('Sunucu ara…'),
-                          prefixIcon: Icon(Icons.search, color: AppColors.greenMuted),
+                          prefixIcon:
+                              Icon(Icons.search, color: AppColors.greenMuted),
                           filled: true,
                           fillColor: AppColors.card,
                           border: OutlineInputBorder(
@@ -238,9 +320,12 @@ class _HostsScreenState extends State<HostsScreen> {
                   if (controller.loading && controller.profiles.isEmpty)
                     SliverFillRemaining(
                       hasScrollBody: false,
-                      child: Center(child: CircularProgressIndicator(color: AppColors.green)),
+                      child: Center(
+                          child: CircularProgressIndicator(
+                              color: AppColors.green)),
                     )
-                  else if (controller.error != null && controller.profiles.isEmpty)
+                  else if (controller.error != null &&
+                      controller.profiles.isEmpty)
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: Center(
@@ -249,9 +334,12 @@ class _HostsScreenState extends State<HostsScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(controller.error!, textAlign: TextAlign.center),
+                              Text(controller.error!,
+                                  textAlign: TextAlign.center),
                               const SizedBox(height: 12),
-                              FilledButton(onPressed: controller.refresh, child: Text(tr('Tekrar dene'))),
+                              FilledButton(
+                                  onPressed: controller.refresh,
+                                  child: Text(tr('Tekrar dene'))),
                             ],
                           ),
                         ),

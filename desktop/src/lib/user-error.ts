@@ -1,3 +1,5 @@
+import { SSH_ERROR_MESSAGES } from '@shared/errors/ssh-messages'
+
 const TECHNICAL_PATTERNS = [
   /\n\s+at\s+/,
   /\bat\s+[\w./<>]+:\d+:\d+/,
@@ -43,4 +45,14 @@ export function toUserErrorMessage(error: unknown, fallback = 'Bağlantı kurula
   }
 
   return firstLine
+}
+
+/** Ana süreçten gelen bilinen Türkçe SSH hata iletilerini seçili dile çevirir. */
+export function localizeKnownSshError(
+  message: string,
+  messages: { errors: { passwordlessFailed: string } },
+): string {
+  return message === SSH_ERROR_MESSAGES.PASSWORDLESS_AUTH_FAILED
+    ? messages.errors.passwordlessFailed
+    : message
 }

@@ -6,6 +6,7 @@ import '../i18n/i18n.dart';
 import '../models/server_profile.dart';
 import '../services/command_queue.dart';
 import '../services/snippet_service.dart';
+import '../services/ssh_connector.dart';
 import '../services/ssh_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/terminal_theme.dart';
@@ -47,6 +48,8 @@ class _TerminalPanelState extends State<TerminalPanel> {
   bool _snippetPanelOpen = false;
   bool _ctrlActive = false;
   String? _error;
+  bool _passwordMayHelp = false;
+  late ServerProfile _profile = widget.profile;
 
   @override
   void initState() {
@@ -67,7 +70,7 @@ class _TerminalPanelState extends State<TerminalPanel> {
       _terminal.write('${tr('Bağlanılıyor...')}\r\n');
 
       await _sshService.connect(
-        profile: widget.profile,
+        profile: _profile,
         onOutput: (data) {
           _queue.observeOutput(data);
           _terminal.write(data);
@@ -95,6 +98,7 @@ class _TerminalPanelState extends State<TerminalPanel> {
       if (!mounted) return;
       setState(() {
         _connecting = false;
+        _passwordMayHelp = error is SshConnectException && error.passwordMayHelp;
         _error = error.toString().replaceFirst('Exception: ', '');
       });
     }
@@ -128,6 +132,35 @@ class _TerminalPanelState extends State<TerminalPanel> {
     });
 
     await _connect();
+  }
+
+  /// Parolasız deneme reddedilince parola sorup yeniden bağlanır.
+  Future<void> _connectWithPassword() async {
+    final controller = TextEditingController();
+    final password = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr('Parola gerekli')),
+        content: TextField(
+          controller: controller,
+          obscureText: true,
+          autofocus: true,
+          decoration: InputDecoration(labelText: tr('SSH parolası')),
+          onSubmitted: (value) => Navigator.pop(context, value),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('İptal'))),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: Text(tr('Bağlan')),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (password == null || password.isEmpty || !mounted) return;
+    _profile = _profile.withPassword(password);
+    await _reconnect();
   }
 
   Future<void> _disconnect() async {
@@ -242,7 +275,11 @@ class _TerminalPanelState extends State<TerminalPanel> {
             child: _connecting
                 ? Center(child: CircularProgressIndicator(color: AppColors.green))
                 : _error != null
-                    ? _ErrorView(message: _error!, onReconnect: _reconnect)
+                    ? _ErrorView(
+                        message: _error!,
+                        onReconnect: _reconnect,
+                        onPassword: _passwordMayHelp ? _connectWithPassword : null,
+                      )
                     : Container(
                         color: AppColors.terminalBg,
                         child: Column(
@@ -284,10 +321,10 @@ class _TerminalPanelState extends State<TerminalPanel> {
             _TerminalToolbar(
               snippetsOpen: _snippetPanelOpen,
               onOpenSnippets: snippetService == null ? null : _toggleSnippets,
-              onOpenFiles: widget.onOpenFiles == null ? null : () => widget.onOpenFiles!(widget.profile),
+              onOpenFiles: widget.onOpenFiles == null ? null : () => widget.onOpenFiles!(_profile),
               onOpenServerOps: widget.onOpenServerOps == null
                   ? null
-                  : () => widget.onOpenServerOps!(widget.profile, _runCommand),
+                  : () => widget.onOpenServerOps!(_profile, _runCommand),
               onCopy: _copy,
               onPaste: _paste,
               onClear: _clear,
@@ -301,10 +338,11 @@ class _TerminalPanelState extends State<TerminalPanel> {
 }
 
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message, required this.onReconnect});
+  const _ErrorView({required this.message, required this.onReconnect, this.onPassword});
 
   final String message;
   final VoidCallback onReconnect;
+  final VoidCallback? onPassword;
 
   @override
   Widget build(BuildContext context) {
@@ -316,7 +354,15 @@ class _ErrorView extends StatelessWidget {
           children: [
             Text(message, textAlign: TextAlign.center, style: TextStyle(color: AppColors.danger)),
             const SizedBox(height: 16),
-            FilledButton.icon(
+            if (onPassword != null) ...[
+              FilledButton.icon(
+                onPressed: onPassword,
+                icon: const Icon(Icons.password),
+                label: Text(tr('Parola ile bağlan')),
+              ),
+              const SizedBox(height: 8),
+            ],
+            OutlinedButton.icon(
               onPressed: onReconnect,
               icon: const Icon(Icons.refresh),
               label: Text(tr('Yeniden bağlan')),

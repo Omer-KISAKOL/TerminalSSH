@@ -8,7 +8,7 @@ cd "$ROOT_DIR"
 git pull
 git lfs pull
 
-export PUBLIC_RELEASE_BASE_URL="${1:-${PUBLIC_RELEASE_BASE_URL:-http://188.34.155.223:8787}}"
+export PUBLIC_RELEASE_BASE_URL="${1:-${PUBLIC_RELEASE_BASE_URL:-http://188.34.155.223/sist}}"
 pnpm --filter @terminalssh/server releases:sync
 
 pnpm install

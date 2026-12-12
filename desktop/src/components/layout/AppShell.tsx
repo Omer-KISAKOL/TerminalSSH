@@ -11,6 +11,7 @@ import { RegisterForm } from '@/components/auth/RegisterForm'
 import { SecuritySetupForm } from '@/components/auth/SecuritySetupForm'
 import { ConnectionForm } from '@/components/connection/ConnectionForm'
 import { HostFingerprintDialog } from '@/components/connection/HostFingerprintDialog'
+import type { QuickConnectTarget } from '@/components/connection/QuickConnectInput'
 import { ServerHome } from '@/components/profiles/ServerHome'
 import { SftpTabPanel } from '@/components/sftp/SftpTabPanel'
 import { TerminalTabPanel } from '@/components/workspace/TerminalTabPanel'
@@ -28,6 +29,7 @@ import {
   validateConnectionForm,
 } from '@/lib/connection-form'
 import { dismissMigrationPrompt, isMigrationPromptDismissed } from '@/lib/migration-prompt'
+import { DEFAULT_SSH_PORT, formatSshTargetLabel } from '@/lib/parse-ssh-target'
 import { toUserErrorMessage } from '@/lib/user-error'
 
 import { SettingsDialog } from '@/components/settings/SettingsDialog'
@@ -221,6 +223,29 @@ export function AppShell({ appVersion }: AppShellProps) {
       }
     },
     [messages.validation, openProfile, profiles, workspace],
+  )
+
+  const handleQuickConnect = useCallback(
+    async (target: QuickConnectTarget) => {
+      const values: ConnectionFormValues = {
+        ...DEFAULT_CONNECTION_FORM,
+        name: formatSshTargetLabel(target),
+        host: target.host,
+        port: String(target.port ?? DEFAULT_SSH_PORT),
+        username: target.username,
+        authType: 'password',
+        password: '',
+        savePassword: false,
+        saveProfile: false,
+      }
+
+      setSelectedProfileId(null)
+      setConnectionFormTabId(null)
+      setView('workspace')
+      setSidebarOpen(false)
+      await workspace.openTerminalSession(values)
+    },
+    [workspace],
   )
 
   const handleProfileSftpConnect = useCallback(
@@ -585,6 +610,7 @@ export function AppShell({ appVersion }: AppShellProps) {
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onNewConnection={handleNewConnection}
+        onQuickConnect={(target) => void handleQuickConnect(target)}
         onConnectProfile={(profile) => void handleProfileConnect(profile)}
         onSftpConnectProfile={(profile) => void handleProfileSftpConnect(profile)}
         onEditProfile={openProfile}
@@ -750,6 +776,7 @@ export function AppShell({ appVersion }: AppShellProps) {
             profilesLoading={profiles.isLoading}
             profilesError={profiles.error}
             onNewConnection={handleNewConnection}
+            onQuickConnect={(target) => void handleQuickConnect(target)}
             onConnect={(profile) => void handleProfileConnect(profile)}
             onSftpConnect={(profile) => void handleProfileSftpConnect(profile)}
             onEdit={openProfile}

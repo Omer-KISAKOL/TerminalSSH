@@ -1,6 +1,15 @@
 import { SSH_ERROR_MESSAGES } from '@shared/errors/ssh-messages'
 
-export function mapSshError(error: unknown, sessionReason?: string | null): string {
+export interface MapSshErrorOptions {
+  /** Parola verilmeden (none / ajan / varsayılan anahtar) denenen bağlantı. */
+  passwordless?: boolean
+}
+
+export function mapSshError(
+  error: unknown,
+  sessionReason?: string | null,
+  options: MapSshErrorOptions = {},
+): string {
   if (sessionReason) {
     return sessionReason
   }
@@ -40,7 +49,9 @@ export function mapSshError(error: unknown, sessionReason?: string | null): stri
     message.includes('authentication failed') ||
     message.includes('all configured authentication methods failed')
   ) {
-    return SSH_ERROR_MESSAGES.AUTH_FAILED
+    return options.passwordless
+      ? SSH_ERROR_MESSAGES.PASSWORDLESS_AUTH_FAILED
+      : SSH_ERROR_MESSAGES.AUTH_FAILED
   }
 
   if (message.includes('cannot parse privatekey') || message.includes('bad passphrase')) {

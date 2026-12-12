@@ -109,7 +109,7 @@ Canlı API (`188.34.155.223`) girişinde Postgres hatası alırsanız: [`deploy/
 pnpm dev
 ```
 
-Geliştirme modunda (`pnpm dev`, `flutter run`) desktop ve mobil **yerel API** (`http://localhost:8787`) kullanır. Paketlenmiş masaüstü (`pnpm dist:`*) ve release mobil derlemeleri **canlı API** (`http://188.34.155.223:8787`) adresine bağlanır.
+Geliştirme modunda (`pnpm dev`, `flutter run`) desktop ve mobil **yerel API** (`http://localhost:8787`) kullanır. Paketlenmiş masaüstü (`pnpm dist:`*) ve release mobil derlemeleri **canlı API** (`http://188.34.155.223/sist`) adresine bağlanır.
 
 ### Test ve derleme
 
